@@ -126,8 +126,7 @@ class Cerebro:
         retorno é só o texto completo (já falado)."""
         dias = ["segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo"]
         agora = time.localtime()
-        quando = f"
-Agora é {dias[agora.tm_wday]}, {time.strftime('%d/%m/%Y, %H:%M', agora)}."
+        quando = f"\nAgora é {dias[agora.tm_wday]}, {time.strftime('%d/%m/%Y, %H:%M', agora)}."
         mensagens = [{"role": "system", "content": SISTEMA + quando}, {"role": "user", "content": ordem}]
         for _ in range(self.cfg.get("max_rodadas_ferramentas", 12)):
             if ao_trecho:
