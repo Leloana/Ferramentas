@@ -109,6 +109,7 @@ def criar_app(
     ao_texto: Callable[[str], Awaitable[None]],
     status: Callable[[], dict],
     ao_controle: Callable[[str], Awaitable[None]] | None = None,
+    ao_comando: Callable[[str, dict], Awaitable[object]] | None = None,
 ) -> FastAPI:
     app = FastAPI(title="robo-2c-agent")
     app.mount("/static", StaticFiles(directory=STATIC), name="static")
@@ -130,6 +131,31 @@ def criar_app(
             return Response(await hub.tirar_foto(), media_type="image/jpeg")
         except CelularIndisponivel as e:
             raise HTTPException(503, str(e))
+
+    def _so_local(request: Request):
+        if request.client and request.client.host not in ("127.0.0.1", "::1"):
+            raise HTTPException(403)
+
+    @app.post("/falar")
+    async def post_falar(request: Request):
+        """Fala uma frase pelo celular (só do próprio PC). Corpo: {"texto": "..."}"""
+        _so_local(request)
+        j = await request.json()
+        if ao_comando:
+            await ao_comando("falar", j)
+        return {"ok": True}
+
+    @app.post("/mover")
+    async def post_mover(request: Request):
+        """Um macro-passo (só do próprio PC). Corpo: {"acao": "frente|girar|parar|base", "valor": n}"""
+        _so_local(request)
+        j = await request.json()
+        if not ao_comando:
+            raise HTTPException(503)
+        try:
+            return {"ok": True, "resultado": await ao_comando("mover", j)}
+        except Exception as e:
+            raise HTTPException(500, str(e))
 
     @app.websocket("/ws")
     async def ws_endpoint(ws: WebSocket):

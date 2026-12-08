@@ -179,6 +179,26 @@ class Robo:
                 self.abrir_conversa()
                 await self.estado_ocioso()
 
+    async def ao_comando(self, tipo: str, j: dict):
+        """Controle direto pelo PC (POST /falar e /mover), sem passar pelo modelo."""
+        if tipo == "falar":
+            await self.falar(j.get("texto", ""))
+            return "ok"
+        acao, valor = j.get("acao"), int(j.get("valor", 0))
+        if acao == "parar":
+            self.nav.cancelar()
+            return "parado"
+        self.exigir_robo()
+        if acao == "base":
+            await asyncio.to_thread(self.robo.voltar_base)
+            return "voltando pra base"
+        self.nav.cancelado.clear()
+        self.em_movimento = True
+        try:
+            return await self.nav.passo(acao, valor, checar=False)
+        finally:
+            self.em_movimento = False
+
     async def ao_texto(self, texto: str):
         texto = texto.strip()
         if len(re.sub(r"\W", "", texto)) < 2:
@@ -314,7 +334,7 @@ def main():
                                   logging.FileHandler(config.DIR_LOGS / "robo.log", encoding="utf-8")])
     cfg = config.carregar()
     robo = Robo(cfg)
-    app = criar_app(robo.hub, robo.ao_falar, robo.ao_texto, robo.status, robo.ao_controle)
+    app = criar_app(robo.hub, robo.ao_falar, robo.ao_texto, robo.status, robo.ao_controle, robo.ao_comando)
 
     @app.on_event("startup")
     async def _startup():
