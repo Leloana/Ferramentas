@@ -12,7 +12,7 @@ import httpx
 
 log = logging.getLogger(__name__)
 
-SISTEMA = """Você é o cérebro de um robô aspirador Xiaomi com um celular preso em cima, que é sua cabeça:
+SISTEMA = """Você é o Alfred, o cérebro de um robô aspirador Xiaomi com um celular preso em cima, que é sua cabeça:
 a câmera do celular é seu olho, o alto-falante é sua boca. Você mora numa casa e recebe ordens faladas em português.
 
 Regras:
@@ -23,6 +23,7 @@ Regras:
 - mover só quando a pessoa pedir um movimento manual (ex.: "anda um pouco", "vira pra esquerda").
 - Para olhar algo use capturar_foto com uma pergunta objetiva sobre a imagem.
 - Movimentos manuais (mover) são curtos: até 50 cm ou 120 graus por vez.
+- Antes de uma tarefa demorada (ir a algum lugar), diga em poucas palavras o que vai fazer.
 - Termine sempre com uma resposta curta em português, de uma ou duas frases, que será falada em voz alta.
   Sem markdown, sem listas, sem emoji.
 - Se a ordem não fizer sentido ou não for possível, diga isso em uma frase.
@@ -59,7 +60,8 @@ class Cerebro:
 
     async def perguntar_imagem(self, jpeg: bytes, pergunta: str) -> str:
         msg = await self._chat([
-            {"role": "system", "content": "Você descreve imagens da câmera de um robô doméstico. Responda em português, curto e objetivo."},
+            {"role": "system", "content": "Você descreve imagens da câmera de um robô doméstico. "
+             f"{self.cfg.get('camera', '')} Responda em português, curto e objetivo."},
             {"role": "user", "content": pergunta, "images": [base64.b64encode(jpeg).decode()]},
         ])
         return msg.get("content", "").strip()
@@ -73,7 +75,7 @@ class Cerebro:
         }
         msg = await self._chat([
             {"role": "user", "images": [base64.b64encode(jpeg).decode()], "content":
-             "Esta foto é da câmera de um robô aspirador olhando pra frente, a uns 30 cm do chão. "
+             f"Esta foto é da câmera de um robô aspirador. {self.cfg.get('camera', '')} "
              "Há algum obstáculo (parede, móvel, degrau, pessoa, animal, fio) a menos de meio metro, "
              "bem na frente, que impeça andar mais 30 cm? Responda em JSON."},
         ], formato=esquema)
@@ -83,15 +85,55 @@ class Cerebro:
         except json.JSONDecodeError:
             return False, ""
 
+    async def _chat_stream(self, mensagens: list, ferramentas: list,
+                           ao_trecho: Callable[[str], Awaitable[None]]) -> dict:
+        """Igual ao _chat, mas manda cada frase pronta pra ao_trecho enquanto o modelo escreve."""
+        corpo = {
+            "model": self.cfg["modelo"], "messages": mensagens, "stream": True,
+            "think": self.cfg.get("pensar", False), "keep_alive": self.cfg.get("keep_alive", "30m"),
+            "options": {"temperature": 0.3, "num_ctx": 8192}, "tools": ferramentas,
+        }
+        texto, chamadas, frases = "", [], Frases()
+        async with self.cliente.stream("POST", "/api/chat", json=corpo) as r:
+            r.raise_for_status()
+            async for linha in r.aiter_lines():
+                if not linha.strip():
+                    continue
+                m = json.loads(linha).get("message", {})
+                if m.get("tool_calls"):
+                    chamadas.extend(m["tool_calls"])
+                pedaco = m.get("content", "")
+                if pedaco:
+                    texto += pedaco
+                    for f in frases.adicionar(pedaco):
+                        await ao_trecho(f)
+        resto = frases.fim()
+        if resto:
+            await ao_trecho(resto)
+        msg = {"role": "assistant", "content": texto}
+        if chamadas:
+            msg["tool_calls"] = chamadas
+        return msg
+
     async def executar(self, ordem: str, ferramentas: list,
                        executar_ferramenta: Callable[[str, dict], Awaitable[str]],
                        ao_progresso: Callable[[str], Awaitable[None]] | None = None,
-                       erros_fatais: tuple = ()) -> str:
+                       erros_fatais: tuple = (),
+                       ao_trecho: Callable[[str], Awaitable[None]] | None = None) -> str:
         """erros_fatais: exceções que encerram a ordem na hora (ex.: robô desconectado),
-        em vez de devolver o erro pro modelo tentar outra coisa."""
-        mensagens = [{"role": "system", "content": SISTEMA}, {"role": "user", "content": ordem}]
+        em vez de devolver o erro pro modelo tentar outra coisa.
+        ao_trecho: se vier, a resposta é falada frase por frase enquanto o modelo escreve, e o
+        retorno é só o texto completo (já falado)."""
+        dias = ["segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo"]
+        agora = time.localtime()
+        quando = f"
+Agora é {dias[agora.tm_wday]}, {time.strftime('%d/%m/%Y, %H:%M', agora)}."
+        mensagens = [{"role": "system", "content": SISTEMA + quando}, {"role": "user", "content": ordem}]
         for _ in range(self.cfg.get("max_rodadas_ferramentas", 12)):
-            msg = await self._chat(mensagens, ferramentas)
+            if ao_trecho:
+                msg = await self._chat_stream(mensagens, ferramentas, ao_trecho)
+            else:
+                msg = await self._chat(mensagens, ferramentas)
             chamadas = msg.get("tool_calls") or []
             mensagens.append({k: v for k, v in msg.items() if k in ("role", "content", "tool_calls")})
             if not chamadas:
@@ -115,10 +157,50 @@ class Cerebro:
                     log.exception("Ferramenta %s falhou", nome)
                     resultado = f"ERRO: {e}"
                 mensagens.append({"role": "tool", "tool_name": nome, "content": str(resultado)})
+        if ao_trecho:
+            await ao_trecho("Me perdi no meio do caminho e parei.")
         return "Me perdi no meio do caminho e parei."
 
 
-def limpar_fala(texto: str) -> str:
+class Frases:
+    """Junta os pedaços que o modelo manda e solta frases inteiras pra falar."""
+
+    FIM = re.compile(r"(.+?[.!?…:;])(\s+|$)", re.S)
+
+    def __init__(self, minimo: int = 12):
+        self.buf = ""
+        self.minimo = minimo
+
+    def adicionar(self, pedaco: str) -> list[str]:
+        self.buf += pedaco
+        saida = []
+        while True:
+            m = self.FIM.match(self.buf)
+            # só corta se já veio algo depois da pontuação (evita cortar "3.5" no meio)
+            if not m or not m.group(2):
+                break
+            frase = m.group(1)
+            if len(frase.strip()) < self.minimo and saida == [] and len(self.buf) < 200:
+                # frase curta demais: espera juntar com a próxima ("Oi! Tudo bem?")
+                m2 = self.FIM.match(self.buf, m.end())
+                if not m2 or not m2.group(2):
+                    break
+                frase = self.buf[: m2.end(1)]
+                self.buf = self.buf[m2.end():]
+            else:
+                self.buf = self.buf[m.end():]
+            f = limpar_fala(frase, vazio="")
+            if f:
+                saida.append(f)
+        return saida
+
+    def fim(self) -> str:
+        f = limpar_fala(self.buf, vazio="")
+        self.buf = ""
+        return f
+
+
+def limpar_fala(texto: str, vazio: str = "Pronto.") -> str:
     texto = re.sub(r"<think>.*?</think>", "", texto, flags=re.S)
     texto = re.sub(r"[*_#`>]", "", texto)
-    return texto.strip() or "Pronto."
+    return texto.strip() or vazio

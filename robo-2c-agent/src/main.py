@@ -14,9 +14,10 @@ import re
 import socket
 import time
 import unicodedata
-from pathlib import Path
+from difflib import SequenceMatcher
 
 from src import config
+from src.ai.falador import Falador
 from src.ai.stt import Transcritor
 from src.ai.tts import Sintetizador
 from src.ai.vlm_agent import Cerebro
@@ -49,6 +50,12 @@ class Robo:
         self.palavras_parar = {normalizar(p) for p in cfg["navegacao"]["palavras_parar"]}
         self.pronto = False
         self._ultima_fala = ("", 0.0)
+        self.falador = Falador(self.tts, self.hub)
+        self.nomes = [normalizar(n) for n in [cfg["voz"]["nome"], *cfg["voz"].get("apelidos", [])]]
+        self.conversa_ate = 0.0
+        self._fechar_conversa: asyncio.Task | None = None
+        self.tarefa: asyncio.Task | None = None
+        self.em_movimento = False
 
     # --------------------------------------------------------------- arranque
     async def iniciar(self):
@@ -64,7 +71,9 @@ class Robo:
             await self.cerebro.aquecer()
         except Exception as e:
             log.error("Ollama não respondeu (%s). Está rodando? Modelo %s baixado?", e, self.cfg["llm"]["modelo"])
+        self.falador.iniciar()
         self.pronto = True
+        await self.estado_ocioso()
         log.info("Pronto.")
 
     def exigir_robo(self):
@@ -92,9 +101,7 @@ class Robo:
 
     # ------------------------------------------------------------------ ordens
     async def falar(self, texto: str):
-        log.info("fala: %s", texto)
-        wav = await asyncio.to_thread(self.tts.wav, texto)
-        await self.hub.falar_wav(wav)
+        await self.falador.dizer(texto)
 
     async def ao_falar(self, wav: bytes):
         if not self.pronto:
@@ -106,15 +113,71 @@ class Robo:
             await self.hub.estado("vermelho", "Não entendi")
             await self.hub.log(f"STT: {e}"[:200])
             await asyncio.sleep(2)
-            await self.hub.estado("azul", "Ouvindo")
+            await self.estado_ocioso()
             return
         await self.ao_texto(texto)
 
     def eh_parar(self, texto: str) -> bool:
         """"Para!", "para robô", "chega" param. "vai lá para ver" não: "para" é preposição,
-        então só vale em frase curta (até 3 palavras)."""
-        palavras = re.findall(r"\w+", normalizar(texto))
+        então só vale em frase curta (até 3 palavras, sem contar o nome do robô)."""
+        palavras = [w for w in re.findall(r"\w+", normalizar(texto)) if not self.eh_nome(w)]
         return 0 < len(palavras) <= 3 and bool(set(palavras) & self.palavras_parar)
+
+    # --------------------------------------------------------- palavra de ativação
+    def eh_nome(self, palavra: str) -> bool:
+        """O Whisper escreve o nome de vários jeitos (Alfred, Alfredo, Áufred, Alfredi...)."""
+        w = normalizar(palavra)
+        return any(w == n or (len(w) >= 5 and SequenceMatcher(None, w, n).ratio() >= 0.8)
+                   for n in self.nomes)
+
+    def tirar_nome(self, texto: str) -> tuple[bool, str]:
+        """Devolve (chamou o robô?, frase sem o nome e sem 'ei'/'oi' na frente)."""
+        palavras = texto.split()
+        idx = [i for i, w in enumerate(palavras) if self.eh_nome(re.sub(r"\W", "", w))]
+        if not idx:
+            return False, texto
+        resto = [w for i, w in enumerate(palavras) if i not in idx]
+        while resto and normalizar(re.sub(r"\W", "", resto[0])) in ("ei", "oi", "o", "hey", "e", "ola"):
+            resto.pop(0)
+        frase = re.sub(r"^[\s,.!?:;-]+", "", " ".join(resto)).strip()
+        return True, frase
+
+    def em_conversa(self) -> bool:
+        return time.monotonic() < self.conversa_ate
+
+    def abrir_conversa(self):
+        self.conversa_ate = time.monotonic() + self.cfg["voz"]["janela_conversa_s"]
+        if self._fechar_conversa:
+            self._fechar_conversa.cancel()
+        self._fechar_conversa = asyncio.create_task(self._quando_fechar())
+
+    async def _quando_fechar(self):
+        await asyncio.sleep(self.cfg["voz"]["janela_conversa_s"] + 0.2)
+        if not self.ocupado.locked() and not self.em_conversa():
+            await self.estado_ocioso()
+
+    async def estado_ocioso(self):
+        if self.ocupado.locked():
+            return
+        if self.em_conversa():
+            await self.hub.estado("azul", "Pode falar")
+        else:
+            await self.hub.estado("azul", f"Diga “{self.cfg['voz']['nome']}”")
+
+    # --------------------------------------------------------------- controle
+    async def ao_controle(self, tipo: str):
+        if tipo == "interromper":
+            log.info("interrompido")
+            await self.falador.calar()
+            # Conversa pode ser cortada; missão com o robô andando, não (só "para" para o robô).
+            if self.tarefa and not self.tarefa.done() and not self.em_movimento:
+                self.tarefa.cancel()
+            self.abrir_conversa()
+            await self.hub.estado("azul", "Pode falar")
+        elif tipo == "fala_fim":
+            if not self.ocupado.locked():
+                self.abrir_conversa()
+                await self.estado_ocioso()
 
     async def ao_texto(self, texto: str):
         texto = texto.strip()
@@ -126,24 +189,53 @@ class Robo:
             return
         self._ultima_fala = (texto, agora)
         log.info("ouvi: %s", texto)
+
+        # "Para" vale sempre, com ou sem o nome: é o freio.
         if self.eh_parar(texto):
             self.nav.cancelar()
+            await self.falador.calar()
+            if self.tarefa and not self.tarefa.done():
+                self.tarefa.cancel()
             await self.hub.estado("vermelho", "Parei")
             await self.falar("Parei.")
+            self.abrir_conversa()
             await asyncio.sleep(1.5)
-            if not self.ocupado.locked():
-                await self.hub.estado("azul", "Ouvindo")
+            await self.estado_ocioso()
             return
+
+        chamou, frase = self.tirar_nome(texto)
+        if not chamou and not self.em_conversa():
+            await self.hub.log(f"(sem “{self.cfg['voz']['nome']}”) {texto}")
+            return
+        if chamou and len(re.sub(r"\W", "", frase)) < 2:
+            self.abrir_conversa()
+            await self.hub.estado("azul", "Pode falar")
+            await self.falar("Oi?")
+            return
+        ordem = frase if chamou else texto
+
         if self.ocupado.locked():
-            await self.hub.log(f"(ocupado) {texto}")
-            return
+            if self.tarefa and not self.tarefa.done() and not self.em_movimento:
+                # Falou outra coisa no meio de uma resposta: a nova ordem substitui a antiga.
+                await self.falador.calar()
+                self.tarefa.cancel()
+                try:
+                    await self.tarefa
+                except BaseException:
+                    pass
+            else:
+                await self.hub.log(f"(ocupado) {ordem}")
+                return
+        self.tarefa = asyncio.current_task()
         async with self.ocupado:
-            await self.hub.estado("verde", texto)
+            await self.hub.estado("verde", ordem)
             try:
-                resposta = await self.cerebro.executar(texto, FERRAMENTAS, self.ferramentas.executar,
-                                                       self.hub.log, erros_fatais=(RoboErro, MissaoCancelada))
-                await self.falar(resposta)
-                await self.hub.estado("azul", "Ouvindo")
+                await self.cerebro.executar(
+                    ordem, FERRAMENTAS, self.ferramentas.executar, self.hub.log,
+                    erros_fatais=(RoboErro, MissaoCancelada), ao_trecho=self.falar)
+            except asyncio.CancelledError:
+                log.info("ordem cancelada: %s", ordem)
+                return
             except RoboErro as e:
                 log.warning("Robô: %s", e)
                 await self.hub.estado("vermelho", "Robô desconectado")
@@ -158,10 +250,13 @@ class Robo:
                 await self.falar("Não consegui fazer isso.")
                 await self.hub.log(str(e)[:200])
             finally:
-                await asyncio.sleep(0)
-                if self.hub.ultimo_estado["cor"] == "vermelho":
-                    await asyncio.sleep(2.5)
-                    await self.hub.estado("azul", "Ouvindo")
+                self.tarefa = None
+        # Depois da resposta a conversa fica aberta (sem precisar dizer o nome de novo);
+        # o celular manda fala_fim quando terminar de tocar, e aí a janela começa a contar.
+        self.abrir_conversa()
+        if self.hub.ultimo_estado["cor"] == "vermelho":
+            await asyncio.sleep(2.5)
+        await self.estado_ocioso()
 
 
 def ip_local() -> str:
@@ -219,7 +314,7 @@ def main():
                                   logging.FileHandler(config.DIR_LOGS / "robo.log", encoding="utf-8")])
     cfg = config.carregar()
     robo = Robo(cfg)
-    app = criar_app(robo.hub, robo.ao_falar, robo.ao_texto, robo.status)
+    app = criar_app(robo.hub, robo.ao_falar, robo.ao_texto, robo.status, robo.ao_controle)
 
     @app.on_event("startup")
     async def _startup():

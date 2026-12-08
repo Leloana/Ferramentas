@@ -9,6 +9,7 @@ Roborock (rc_start / rc_move / rc_end) fica como alternativa caso o modelo detec
 from __future__ import annotations
 
 import logging
+import threading
 import time
 from dataclasses import dataclass
 
@@ -36,6 +37,7 @@ class RoboCliente:
         self.modelo = None
         self._dev = None
         self.medidas: list[Medida] = []
+        self._abortar = threading.Event()
 
     # ------------------------------------------------------------------ conexão
     def conectar(self) -> dict:
@@ -109,6 +111,7 @@ class RoboCliente:
         return self._registrar(f"girar {graus}", t0, True)
 
     def parar(self) -> None:
+        self._abortar.set()  # corta o laço do _remoto mesmo rodando em outra thread
         if self._dev is None:
             return
         try:
@@ -161,8 +164,9 @@ class RoboCliente:
         Reenvia o comando a cada 0,3 s (o robô para sozinho se o comando não se repetir)
         e sempre manda stop-remote no fim, mesmo com erro."""
         fim = time.monotonic() + segundos
+        self._abortar.clear()
         try:
-            while time.monotonic() < fim:
+            while time.monotonic() < fim and not self._abortar.is_set():
                 self._miot_move(giro, velocidade)
                 time.sleep(min(0.3, max(0, fim - time.monotonic())))
         finally:

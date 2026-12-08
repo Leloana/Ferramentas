@@ -5,11 +5,18 @@ const FOTO = 1, AUDIO = 2, FALA = 3;
 const ROSTOS = { azul: "👂", verde: "🙂", vermelho: "😕", cinza: "🤖" };
 
 // VAD por energia. Ajuste se o barulho do robô disparar falas falsas.
-const VAD = { limiar: 0.02, silencioMs: 800, minFalaMs: 350, maxFalaMs: 12000 };
+// Enquanto o robô fala, o limiar sobe (limiarInterromper) e precisa de interromperMs de voz
+// seguida pra contar como "falou por cima": evita que a própria voz do robô o interrompa.
+// ?interromper=0 na URL desliga a interrupção.
+const VAD = { limiar: 0.02, silencioMs: 800, minFalaMs: 350, maxFalaMs: 12000,
+              limiarInterromper: 0.06, interromperMs: 300,
+              interromper: new URLSearchParams(location.search).get("interromper") !== "0" };
 
 const $ = (id) => document.getElementById(id);
 let ws = null, video = $("preview"), falando = false, wakeLock = null;
 let audioCtx = null;
+// Fila de fala: cada frase chega como um WAV e toca logo depois da anterior.
+let fontes = [], fimDaFila = 0, timerFim = null;
 
 function setEstado(cor, texto) {
   document.body.classList.remove("azul", "verde", "vermelho", "cinza");
@@ -39,6 +46,7 @@ function conectar() {
     if (m.type === "estado") { setEstado(m.cor, m.texto); $("sub").textContent = ""; }
     else if (m.type === "log") $("sub").textContent = m.texto;
     else if (m.type === "foto") enviarFoto();
+    else if (m.type === "calar") calar(false);
     else if (m.type === "mostrar") mostrar(m.jpeg_b64);
   };
 }
@@ -77,10 +85,32 @@ async function tocar(buf) {
     const audio = await audioCtx.decodeAudioData(buf);
     const src = audioCtx.createBufferSource();
     src.buffer = audio; src.connect(audioCtx.destination);
-    falando = true;  // não escuta a própria voz
-    src.onended = () => setTimeout(() => (falando = false), 300);
-    src.start();
-  } catch (e) { console.error("tocar", e); falando = false; }
+    const inicio = Math.max(audioCtx.currentTime + 0.02, fimDaFila);
+    src.start(inicio);
+    fimDaFila = inicio + audio.duration;
+    fontes.push(src);
+    falando = true;  // não escuta a própria voz (a não ser pra interromper)
+    src.onended = () => {
+      fontes = fontes.filter((f) => f !== src);
+      if (fontes.length === 0) {
+        clearTimeout(timerFim);
+        timerFim = setTimeout(() => {
+          if (fontes.length === 0) { falando = false; enviarTexto({ type: "fala_fim" }); }
+        }, 300);
+      }
+    };
+  } catch (e) { console.error("tocar", e); }
+}
+
+function calar(avisar) {
+  for (const f of fontes) { try { f.stop(); } catch (e) {} }
+  fontes = []; fimDaFila = 0; falando = false;
+  clearTimeout(timerFim);
+  if (avisar) enviarTexto({ type: "interromper" });
+}
+
+function enviarTexto(obj) {
+  if (ws && ws.readyState === 1) ws.send(JSON.stringify(obj));
 }
 
 // ---------------------------------------------------------------- microfone + VAD
@@ -97,7 +127,7 @@ async function iniciarMic(stream) {
   const node = new AudioWorkletNode(audioCtx, "cap");
   src.connect(node);
   const sr = audioCtx.sampleRate;
-  let partes = [], emFala = false, inicio = 0, ultimoSom = 0, preRoll = [];
+  let partes = [], emFala = false, inicio = 0, ultimoSom = 0, preRoll = [], vozPorCima = 0;
 
   node.port.onmessage = (ev) => {
     const ch = ev.data;
@@ -105,7 +135,21 @@ async function iniciarMic(stream) {
     const rms = Math.sqrt(s / ch.length);
     const agora = performance.now();
     $("mic").textContent = "mic: " + "▮".repeat(Math.min(10, Math.round(rms * 200)));
-    if (falando) { emFala = false; partes = []; return; }
+    const msQuadro = (ch.length / sr) * 1000;
+    if (falando) {
+      emFala = false; partes = [];
+      if (VAD.interromper && rms > VAD.limiarInterromper) vozPorCima += msQuadro;
+      else vozPorCima = Math.max(0, vozPorCima - msQuadro / 2);
+      preRoll.push(ch); if (preRoll.length > 120) preRoll.shift();
+      if (vozPorCima < VAD.interromperMs) return;
+      // Falou por cima: corta o robô e começa a gravar já com o pedaço que veio antes.
+      vozPorCima = 0;
+      calar(true);
+      emFala = true; inicio = agora - VAD.interromperMs; ultimoSom = agora;
+      partes = preRoll.slice(); preRoll = [];
+      document.body.classList.add("ouvindo-voz");
+      return;
+    }
     if (rms > VAD.limiar) {
       if (!emFala) { emFala = true; inicio = agora; partes = preRoll.slice(); document.body.classList.add("ouvindo-voz"); }
       ultimoSom = agora;
@@ -119,7 +163,7 @@ async function iniciarMic(stream) {
         partes = [];
       }
     } else {
-      preRoll.push(ch); if (preRoll.length > 12) preRoll.shift();  // ~0,25 s antes do disparo
+      preRoll.push(ch); if (preRoll.length > 120) preRoll.shift();  // ~0,3 s antes do disparo
     }
   };
 }

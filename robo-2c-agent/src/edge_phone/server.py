@@ -3,11 +3,14 @@
 Protocolo do WebSocket /ws
   celular -> PC
     texto  {"type":"hello"} | {"type":"ping"} | {"type":"texto","texto":...}
+           {"type":"interromper"}  a pessoa falou por cima do robô (o celular já parou o áudio)
+           {"type":"fala_fim"}     o celular terminou de tocar tudo o que tinha na fila
     binário byte 0 = 0x01 + JPEG (resposta a um pedido de foto)
             byte 0 = 0x02 + WAV PCM16 16 kHz mono (uma fala, cortada pelo VAD do celular)
   PC -> celular
     texto  {"type":"estado","cor":"azul|verde|vermelho|cinza","texto":...}
            {"type":"foto"}                 pede um quadro da câmera
+           {"type":"calar"}                para de tocar e joga fora a fila de áudio
            {"type":"mostrar","jpeg_b64":...} mostra a foto capturada na tela
            {"type":"log","texto":...}
     binário byte 0 = 0x03 + WAV (fala do robô pra tocar)
@@ -46,7 +49,7 @@ class Hub:
         self.ultimo_sinal = 0.0
         self._foto_futura: asyncio.Future | None = None
         self._lock_envio = asyncio.Lock()
-        self.ultimo_estado = {"type": "estado", "cor": "azul", "texto": "Ouvindo"}
+        self.ultimo_estado = {"type": "estado", "cor": "cinza", "texto": "Carregando…"}
 
     @property
     def conectado(self) -> bool:
@@ -67,6 +70,9 @@ class Hub:
     async def estado(self, cor: str, texto: str = "") -> None:
         self.ultimo_estado = {"type": "estado", "cor": cor, "texto": texto}
         await self._enviar_texto(self.ultimo_estado)
+
+    async def calar(self) -> None:
+        await self._enviar_texto({"type": "calar"})
 
     async def log(self, texto: str) -> None:
         await self._enviar_texto({"type": "log", "texto": texto})
@@ -102,6 +108,7 @@ def criar_app(
     ao_falar: Callable[[bytes], Awaitable[None]],
     ao_texto: Callable[[str], Awaitable[None]],
     status: Callable[[], dict],
+    ao_controle: Callable[[str], Awaitable[None]] | None = None,
 ) -> FastAPI:
     app = FastAPI(title="robo-2c-agent")
     app.mount("/static", StaticFiles(directory=STATIC), name="static")
@@ -153,6 +160,8 @@ def criar_app(
                     j = json.loads(msg["text"])
                     if j.get("type") == "texto" and j.get("texto", "").strip():
                         asyncio.create_task(ao_texto(j["texto"].strip()))
+                    elif j.get("type") in ("interromper", "fala_fim") and ao_controle:
+                        asyncio.create_task(ao_controle(j["type"]))
         except WebSocketDisconnect:
             pass
         finally:

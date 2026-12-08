@@ -59,7 +59,14 @@ class Ferramentas:
         f = getattr(self, f"t_{nome}", None)
         if f is None:
             return f"ERRO: ferramenta {nome} não existe"
-        return await f(**args)
+        if nome not in ("ir_para", "mover"):
+            return await f(**args)
+        # Robô andando: interromper a fala não cancela a missão (só "para" cancela)
+        self.app.em_movimento = True
+        try:
+            return await f(**args)
+        finally:
+            self.app.em_movimento = False
 
     async def t_listar_locais(self) -> str:
         locais = carregar_landmarks().get("locais", {})

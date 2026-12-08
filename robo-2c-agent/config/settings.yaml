@@ -35,6 +35,8 @@ stt:
   device: cuda
   compute_type: float16
   idioma: pt
+  # Ajuda o Whisper a escrever o nome do robô certo
+  hotwords: Alfred
 
 llm:
   # Ollama (qwen3.5:9b tem visão + tool calling; o local_agent usa o mesmo)
@@ -43,10 +45,22 @@ llm:
   pensar: false
   keep_alive: 30m
   max_rodadas_ferramentas: 12
+  # Como a câmera está montada (vai no prompt de toda pergunta sobre imagem)
+  camera: >-
+    A câmera é a traseira de um celular preso em cima do robô, olhando pra frente e inclinada
+    pro chão. A faixa de baixo da imagem mostra um pedaço do próprio robô: ignore essa parte.
 
 tts:
   # Voz Piper pt-BR reaproveitada do despertador (RTF 0,06 no i5, roda na CPU e deixa a GPU livre)
   modelo: models/pt_BR-faber-medium.onnx
+
+voz:
+  # Palavra de ativação: com o microfone sempre ligado, só obedece quando ouve o nome
+  # (ou durante uma conversa já aberta). "Para" funciona sempre, mesmo sem o nome.
+  nome: Alfred
+  apelidos: [Alfredo]
+  # Depois que ele termina de falar, dá pra seguir conversando sem repetir o nome por esse tempo
+  janela_conversa_s: 15
 
 navegacao:
   # A cada macro-passo pra frente, tira foto e pergunta ao modelo se tem obstáculo (ciclo X -> X+1)

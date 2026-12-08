@@ -54,6 +54,8 @@ async def rodar(a):
                 await ws.send(json.dumps({"type": "ping"}))
         tp = asyncio.create_task(ping())
         voltou_azul = False
+        falas = 0
+        interrompeu = False
         while True:
             try:
                 m = await asyncio.wait_for(ws.recv(), a.timeout)
@@ -62,14 +64,24 @@ async def rodar(a):
             dt = time.perf_counter() - t0
             if isinstance(m, bytes):
                 if m[0] == FALA:
-                    Path(config.DIR_LOGS / "resposta.wav").write_bytes(m[1:])
-                    print(f"[{dt:5.1f}s] FALA recebida ({len(m)} bytes) -> data/logs/resposta.wav")
+                    falas += 1
+                    Path(config.DIR_LOGS / f"resposta_{falas}.wav").write_bytes(m[1:])
+                    print(f"[{dt:5.1f}s] FALA {falas} recebida ({len(m)} bytes)")
+                    if a.interromper and not interrompeu and falas == 1:
+                        await asyncio.sleep(a.interromper)
+                        interrompeu = True
+                        print(f"[{time.perf_counter() - t0:5.1f}s] >> interrompendo: {a.depois}")
+                        await ws.send(json.dumps({"type": "interromper"}))
+                        await ws.send(json.dumps({"type": "texto", "texto": a.depois}))
+                        voltou_azul = False
                 continue
             j = json.loads(m)
             if j["type"] == "foto":
                 print(f"[{dt:5.1f}s] pediu foto")
                 if imagem:
                     await ws.send(bytes([FOTO]) + imagem)
+            elif j["type"] == "calar":
+                print(f"[{dt:5.1f}s] calar")
             elif j["type"] == "mostrar":
                 print(f"[{dt:5.1f}s] mostrou foto na tela")
             else:
@@ -77,6 +89,7 @@ async def rodar(a):
                 if j["type"] == "estado" and j["cor"] in ("verde", "vermelho"):
                     voltou_azul = True
                 elif j["type"] == "estado" and j["cor"] == "azul" and voltou_azul:
+                    await ws.send(json.dumps({"type": "fala_fim"}))
                     break
         tp.cancel()
 
@@ -87,7 +100,9 @@ def main():
     ap.add_argument("--falar")
     ap.add_argument("--imagem")
     ap.add_argument("--porta", type=int, default=8040)
-    ap.add_argument("--timeout", type=float, default=120)
+    ap.add_argument("--timeout", type=float, default=30)
+    ap.add_argument("--interromper", type=float, help="segundos depois da 1ª fala pra interromper")
+    ap.add_argument("--depois", default="Alfred, deixa pra lá, que horas são?")
     asyncio.run(rodar(ap.parse_args()))
 
 

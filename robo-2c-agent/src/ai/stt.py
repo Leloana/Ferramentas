@@ -56,6 +56,6 @@ class Transcritor:
             audio = np.interp(idx, np.arange(len(audio)), audio).astype(np.float32)
         segs, _ = self.carregar().transcribe(
             audio, language=self.cfg["idioma"], beam_size=1, vad_filter=True,
-            condition_on_previous_text=False,
+            condition_on_previous_text=False, hotwords=self.cfg.get("hotwords"),
         )
         return " ".join(s.text.strip() for s in segs).strip()

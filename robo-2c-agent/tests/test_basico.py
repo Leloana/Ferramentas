@@ -76,3 +76,24 @@ def test_juntar_passos():
                                                       {"tipo": "girar", "valor": -45},
                                                       {"tipo": "frente", "valor": 20}]
     assert juntar(passos) == [{"tipo": "frente", "valor": 110}]
+
+
+def test_nome_do_robo():
+    r = Robo(config.carregar())
+    assert r.tirar_nome("Alfred, vai na cozinha") == (True, "vai na cozinha")
+    assert r.tirar_nome("Ei Alfredo, tira uma foto") == (True, "tira uma foto")
+    assert r.tirar_nome("Áufred?")[0]
+    assert r.tirar_nome("Alfred.") == (True, "")
+    assert r.tirar_nome("alô galera de cabo") == (False, "alô galera de cabo")
+    assert not r.tirar_nome("a frente está livre")[0]
+    assert r.eh_parar("Alfred, para!")
+
+
+def test_frases_em_pedacos():
+    from src.ai.vlm_agent import Frases
+
+    f, out = Frases(), []
+    for p in ["Oi", "! Tudo", " bem? Vou na cozinha ", "agora. Versão 3", ".5 ok"]:
+        out += f.adicionar(p)
+    out.append(f.fim())
+    assert out == ["Oi! Tudo bem?", "Vou na cozinha agora.", "Versão 3.5 ok"]
