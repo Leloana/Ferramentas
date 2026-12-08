@@ -184,6 +184,49 @@ def criar_app(
         except Exception as e:
             raise HTTPException(500, str(e))
 
+    # ------------------------------------------------------------ rotulagem das fotos da volta 360°
+    from src.config import RAIZ as _RAIZ
+    dir_tour = _RAIZ / "data" / "tour"
+
+    @app.get("/rotulos")
+    async def pagina_rotulos():
+        return FileResponse(STATIC / "rotulos.html", headers={"Cache-Control": "no-store"})
+
+    @app.get("/tour")
+    async def listar_tours():
+        if not dir_tour.exists():
+            return []
+        return sorted((p.name for p in dir_tour.iterdir() if (p / "tour.json").exists()), reverse=True)
+
+    def _sessao(nome: str):
+        p = (dir_tour / nome).resolve()
+        if p.parent != dir_tour.resolve() or not (p / "tour.json").exists():
+            raise HTTPException(404)
+        return p
+
+    @app.get("/tour/{nome}")
+    async def ver_tour(nome: str):
+        p = _sessao(nome)
+        dados = json.loads((p / "tour.json").read_text(encoding="utf-8"))
+        rot = p / "rotulos.json"
+        dados["rotulos"] = json.loads(rot.read_text(encoding="utf-8")) if rot.exists() else {}
+        return dados
+
+    @app.get("/tour/{nome}/{ponto}/{arq}")
+    async def foto_tour(nome: str, ponto: str, arq: str):
+        p = _sessao(nome)
+        f = (p / ponto / arq).resolve()
+        if p not in f.parents or f.suffix != ".jpg" or not f.exists():
+            raise HTTPException(404)
+        return FileResponse(f)
+
+    @app.post("/tour/{nome}/rotulos")
+    async def salvar_rotulos(nome: str, request: Request):
+        p = _sessao(nome)
+        (p / "rotulos.json").write_text(json.dumps(await request.json(), ensure_ascii=False, indent=2),
+                                        encoding="utf-8")
+        return {"ok": True}
+
     @app.websocket("/ws")
     async def ws_endpoint(ws: WebSocket):
         await ws.accept()

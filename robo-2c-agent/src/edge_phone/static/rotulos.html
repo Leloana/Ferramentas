@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rótulos da volta 360°</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; background: #f4f4f2; color: #222; }
+  header { position: sticky; top: 0; background: #fff; padding: 10px 16px; border-bottom: 1px solid #ddd;
+    display: flex; gap: 12px; align-items: center; flex-wrap: wrap; z-index: 2; }
+  header h1 { font-size: 18px; margin: 0; }
+  #status { color: #2a7a2a; font-size: 14px; }
+  .ponto { background: #fff; margin: 16px; padding: 12px 16px; border-radius: 10px; border: 1px solid #ddd; }
+  .ponto h2 { font-size: 16px; margin: 0 0 8px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .ponto h2 small { color: #777; font-weight: normal; }
+  .fotos { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  figure { margin: 0; }
+  figure img { width: 100%; aspect-ratio: 9/16; object-fit: cover; object-position: top; border-radius: 6px;
+    cursor: zoom-in; border: 3px solid transparent; }
+  figure.escolhida img { border-color: #2a7a2a; }
+  figure.bloqueada img { opacity: .75; }
+  figcaption { font-size: 12px; color: #555; margin: 3px 0; }
+  input { width: 100%; box-sizing: border-box; padding: 6px; font-size: 14px; border: 1px solid #bbb; border-radius: 5px; }
+  input.comodo { width: 240px; }
+  textarea { width: 100%; box-sizing: border-box; font-size: 14px; margin-top: 8px; }
+  #zoom { position: fixed; inset: 0; background: rgba(0,0,0,.9); display: none; align-items: center;
+    justify-content: center; z-index: 5; }
+  #zoom img { max-width: 96vw; max-height: 96vh; }
+  .ajuda { margin: 16px; color: #555; font-size: 14px; line-height: 1.5; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Rótulos da volta 360°</h1>
+  <select id="sessao"></select>
+  <span id="status"></span>
+</header>
+<p class="ajuda">
+  Para cada ponto: escreva em que <b>cômodo</b> o robô estava. Em cada foto, escreva para onde ele olhava
+  (ex.: "geladeira", "porta da sala", "janela da lavanderia"). Borda verde = direção que ele seguiu depois.
+  Toque na foto para ampliar. Salva sozinho a cada mudança.
+</p>
+<div id="pontos"></div>
+<div id="zoom"><img alt=""></div>
+<datalist id="comodos"><option>sala</option><option>cozinha</option><option>lavanderia</option>
+  <option>corredor</option><option>quarto</option><option>banheiro</option></datalist>
+<script>
+"use strict";
+const $ = (s) => document.querySelector(s);
+let sessao = null, dados = null, rotulos = {}, timer = null;
+
+async function carregarSessoes() {
+  const lista = await (await fetch("/tour")).json();
+  $("#sessao").innerHTML = lista.map((s) => `<option>${s}</option>`).join("");
+  if (lista.length) abrir(lista[0]);
+  else $("#pontos").innerHTML = "<p class='ajuda'>Nenhuma volta gravada ainda.</p>";
+}
+$("#sessao").onchange = (e) => abrir(e.target.value);
+
+async function abrir(nome) {
+  sessao = nome;
+  dados = await (await fetch(`/tour/${nome}`)).json();
+  rotulos = dados.rotulos || {};
+  desenhar();
+}
+
+function esc(s) { return String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+
+function desenhar() {
+  const html = dados.pontos.map((p) => {
+    const r = rotulos[p.id] || {};
+    const fotos = (p.fotos || []).map((f) => {
+      const cls = [f.passo === p.direcao_escolhida ? "escolhida" : "", f.livre === false ? "bloqueada" : ""].join(" ");
+      const info = `${f.angulo_estimado ?? ""}°` + (f.livre === false ? ` · bloqueado: ${esc(f.obstaculo)}` : "");
+      return `<figure class="${cls}">
+        <img loading="lazy" src="/tour/${sessao}/${f.arquivo}" alt="ponto ${p.id} passo ${f.passo}">
+        <figcaption>passo ${f.passo} · ${info}</figcaption>
+        <input data-ponto="${p.id}" data-passo="${f.passo}" placeholder="olhando para…" value="${esc((r.olhando || {})[f.passo])}">
+      </figure>`;
+    }).join("");
+    return `<section class="ponto">
+      <h2>Ponto ${p.id} <small>${esc(p.hora)} · ${esc(p.andou || "")}</small>
+        <input class="comodo" list="comodos" data-ponto="${p.id}" data-campo="comodo" placeholder="cômodo" value="${esc(r.comodo)}"></h2>
+      <div class="fotos">${fotos}</div>
+      <textarea rows="2" data-ponto="${p.id}" data-campo="nota" placeholder="observações (opcional)">${esc(r.nota)}</textarea>
+    </section>`;
+  }).join("");
+  $("#pontos").innerHTML = html;
+}
+
+document.addEventListener("input", (e) => {
+  const el = e.target, pid = el.dataset.ponto;
+  if (pid === undefined) return;
+  const r = (rotulos[pid] = rotulos[pid] || {});
+  if (el.dataset.campo) r[el.dataset.campo] = el.value;
+  else (r.olhando = r.olhando || {})[el.dataset.passo] = el.value;
+  clearTimeout(timer);
+  $("#status").textContent = "…";
+  timer = setTimeout(salvar, 600);
+});
+
+async function salvar() {
+  const r = await fetch(`/tour/${sessao}/rotulos`, { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(rotulos) });
+  $("#status").textContent = r.ok ? "salvo " + new Date().toLocaleTimeString() : "erro ao salvar";
+}
+
+document.addEventListener("click", (e) => {
+  if (e.target.matches("figure img")) { $("#zoom img").src = e.target.src; $("#zoom").style.display = "flex"; }
+  else if (e.target.closest("#zoom")) $("#zoom").style.display = "none";
+});
+
+carregarSessoes();
+</script>
+</body>
+</html>
