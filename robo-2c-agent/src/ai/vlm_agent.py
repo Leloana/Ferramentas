@@ -80,7 +80,8 @@ class Cerebro:
             "Esta imagem é um recorte da câmera de um robô aspirador: mostra só o pedaço de chão logo "
             "à frente dele, por onde ele vai passar nos próximos 40 cm. "
             "Tem algo nesse pedaço que ele vá bater ou em que vá prender: parede, pé de móvel, caixa, bacia, "
-            "degrau, pessoa, animal, fio, objeto no chão, TAPETE (tapete prende a roda dele: conta como obstáculo)? "
+            "degrau, pessoa, animal, fio, objeto no chão, ou TAPETE FELPUDO/PELUDO, de crochê, ou com franja "
+            "(esses prendem a roda)? Tapete baixo e liso (sisal, fino, sem pelo) NÃO conta: ele anda por cima. "
             "Coisas cortadas na borda de cima, ao fundo, NÃO contam. Soleira de porta não conta. Veios, desenhos "
             "e reflexos do piso (mármore, madeira) NÃO são fios nem objetos. Responda em JSON.")
         if perto[0]:

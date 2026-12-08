@@ -27,7 +27,7 @@ def diferenca(a: bytes, b: bytes) -> float:
     def mini(j):
         im = Image.open(io.BytesIO(j)).convert("L")
         w, h = im.size
-        return im.crop((0, 0, w, int(h * 0.7))).resize((36, 64))
+        return im.crop((0, 0, w, int(h * 0.56))).resize((36, 56))
 
     return ImageStat.Stat(ImageChops.difference(mini(a), mini(b))).mean[0]
 

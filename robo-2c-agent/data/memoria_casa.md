@@ -5,12 +5,12 @@ Pode editar à mão. Cada nota começa com a data em que foi vista.
 
 ## Regras de segurança
 - 2026-12-08: NÃO entrar embaixo de móveis (cama, sofá, poltrona, rack): o robô cabe, mas o celular preso em cima bate e cai.
-- 2026-12-08: TAPETES prendem a roda do robô. Não passar por cima de nenhum tapete; contornar.
+- 2026-12-08: Tapetes FELPUDOS, de crochê ou com franja prendem a roda: contornar. Tapete baixo e liso (como o de sisal da sala) pode passar por cima.
 - 2026-12-08: Na porta sala → cozinha, a borda do robô bate no batente da porta se ele não entrar bem centralizado (o batente não aparece na câmera). Entrar reto, pelo meio do vão.
 
 ## Cômodos
 ### Sala (piso de madeira)
-- 2026-12-08: Mesa de jantar redonda com cadeiras de madeira, em cima de um tapete redondo de sisal (bege). Contornar.
+- 2026-12-08: Mesa de jantar redonda com cadeiras de madeira, em cima de um tapete redondo de sisal (bege). O tapete pode (não é felpudo); cuidado com os pés das cadeiras e da mesa.
 - 2026-12-08: Sofá azul encostado na parede, oposto à mesa; há um corredor de madeira livre entre mesa e sofá.
 - 2026-12-08: Tapete cinza peludo grande perto da parede dos violões. NÃO passar (prende a roda; já ficou dobrado uma vez).
 - 2026-12-08: Dois violões (um acústico, uma guitarra) encostados na parede, ao lado da porta da cozinha; interfone na parede acima.

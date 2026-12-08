@@ -109,12 +109,25 @@ class Tour:
         print("  livres:", livres)
         if not livres:
             return None
+        # Prefere o que ainda não viu: quanto mais diferente das fotos dos pontos anteriores, melhor.
+        antigas = [self.pasta / f["arquivo"] for q in self.dados["pontos"][:-1] for f in q.get("fotos", [])]
+        if antigas:
+            import random
+            amostra = random.sample(antigas, min(len(antigas), 40))
+            novidade = {}
+            for p in livres:
+                img = (self.pasta / fotos[p]["arquivo"]).read_bytes()
+                novidade[p] = min(diferenca(img, a.read_bytes()) for a in amostra)
+                fotos[p]["novidade"] = round(novidade[p], 1)
+            print("  novidade:", {k: round(v) for k, v in novidade.items()})
         if veio_de is not None:  # evita voltar por onde veio
             costas = (veio_de + n // 2) % n
             nao_volta = [p for p in livres if min((p - costas) % n, (costas - p) % n) > 1]
             if nao_volta:
                 livres = nao_volta
-            # prefere seguir mais ou menos reto
+        if antigas:
+            livres.sort(key=lambda p: -novidade[p])
+        elif veio_de is not None:
             livres.sort(key=lambda p: min((p - veio_de) % n, (veio_de - p) % n))
         return livres[0]
 
@@ -155,7 +168,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--pontos", type=int, default=8)
     ap.add_argument("--giro", type=int, default=45, help="valor de 'girar' por passo")
-    ap.add_argument("--andar", type=int, default=8, help="segundos máximos andando entre pontos")
+    ap.add_argument("--andar", type=int, default=15, help="segundos máximos andando entre pontos")
     ap.add_argument("--max-passos-calibrar", type=int, default=12)
     a = ap.parse_args()
     t = Tour(a)
