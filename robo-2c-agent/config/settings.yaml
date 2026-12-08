@@ -9,13 +9,14 @@ robo:
   # https://home.miot-spec.com/spec/<modelo>
   move_siid: 21
   move_aiid: 1
-  # Quantas unidades do campo "distância" do robô dão 1 cm. Desconhecido até calibrar
-  # (scripts/test_move.py --calibrar): mande 100 unidades, meça com trena, ponha 100/cm_medidos.
-  distancia_por_cm: 1
+  # Spec do md1808 (o "2C"): remote piid 1 = giro, piid 2 = velocidade (não distância).
+  # Valores crus mandados ao robô; a unidade não é documentada, comece baixo.
+  velocidade_remota: 100
+  giro_remoto: 60
   # Limites de segurança de cada macro-passo
   passo_max_cm: 50
   giro_max_graus: 120
-  # Velocidade (cm/s) usada pra estimar quanto tempo esperar o passo acabar
+  # Quantos cm/s e graus/s ele faz com os valores acima. CALIBRAR: test_move.py --calibrar
   velocidade_cm_s: 20
   giro_graus_s: 60
 

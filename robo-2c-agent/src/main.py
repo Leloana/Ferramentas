@@ -12,6 +12,7 @@ import asyncio
 import logging
 import re
 import socket
+import time
 import unicodedata
 from pathlib import Path
 
@@ -47,6 +48,7 @@ class Robo:
         self.ocupado = asyncio.Lock()
         self.palavras_parar = {normalizar(p) for p in cfg["navegacao"]["palavras_parar"]}
         self.pronto = False
+        self._ultima_fala = ("", 0.0)
 
     # --------------------------------------------------------------- arranque
     async def iniciar(self):
@@ -118,6 +120,11 @@ class Robo:
         texto = texto.strip()
         if len(re.sub(r"\W", "", texto)) < 2:
             return  # ruído
+        # O celular às vezes manda a mesma fala duas vezes; ignora repetição em menos de 2 s.
+        agora = time.monotonic()
+        if texto == self._ultima_fala[0] and agora - self._ultima_fala[1] < 2:
+            return
+        self._ultima_fala = (texto, agora)
         log.info("ouvi: %s", texto)
         if self.eh_parar(texto):
             self.nav.cancelar()

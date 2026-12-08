@@ -30,7 +30,7 @@ celular (página web)            PC (run.py, porta 8040)                 robô 2
 | Etapa | Situação |
 | --- | --- |
 | Achar o robô na rede | ✅ **192.168.15.26** (did 467054845), mesma rede do PC (192.168.15.x). A Archer C6 (192.168.15.4) está em modo ponte, sem NAT. |
-| Token do robô | ⏳ falta: precisa do login da conta Mi Home (`scripts/pegar_token.py`) |
+| Token do robô | ✅ pego com o Tokens Extractor (o `pegar_token.py` com micloud dá \"access denied\" na Xiaomi atual) |
 | Movimento (Etapa 1) | ⏳ código pronto, não testado no robô (depende do token) |
 | Celular (Etapa 2) | ✅ servidor e página prontos; testado com celular simulado. Falta abrir no S23 |
 | Rotas (Etapa 3) | ⏳ `record_landmark.py` pronto; precisa do robô |
@@ -46,8 +46,7 @@ Tudo no PowerShell, dentro de `robo-2c-agent`.
 .\venv\Scripts\python.exe scripts\pegar_token.py
 ```
 
-Pede e-mail e senha da conta Mi Home (a senha não é salva) e grava `ROBO_TOKEN` no `.env`. Se a Xiaomi
-pedir verificação em duas etapas e o script falhar, use o
+A Xiaomi atual recusa o login do `micloud` ("access denied" mesmo com a senha certa). Use o
 [Xiaomi Cloud Tokens Extractor](https://github.com/PiotrMachowski/Xiaomi-cloud-tokens-extractor)
 (tem `.exe` pra Windows) e cole o token no `.env` à mão.
 
@@ -60,10 +59,11 @@ pedir verificação em duas etapas e o script falhar, use o
 .\venv\Scripts\python.exe scripts\test_move.py --calibrar # descobre a unidade da distância (trena)
 ```
 
-O movimento usa a ação MIoT `siid 21 / aiid 1` dos Dreame (o 2C é Dreame por dentro). Se o robô
-recusar, abra `https://home.miot-spec.com/spec/<modelo>` (o modelo aparece no passo acima) e ajuste
-`move_siid`/`move_aiid` em `config/settings.yaml`. A unidade da distância não é documentada: rode
-`--calibrar` e ponha o número em `robo.distancia_por_cm`.
+O robô é o **dreame.vacuum.md1808** (firmware 4.3.3, latência de 22 ms na LAN). Pelo spec dele, o
+controle remoto é `siid 21`: `aiid 1` start-remote (piid 1 = giro, piid 2 = **velocidade**),
+`aiid 2` stop-remote. O código reenvia o comando a cada 0,3 s pelo tempo do passo e sempre manda
+stop-remote no fim. Voltar pra base é `siid 2 / aiid 1` (Start Charge). **Cuidado:** `siid 3 / aiid 1`
+é Start Sweep (começa a aspirar). Rode `--calibrar` e ponha `velocidade_cm_s`/`giro_graus_s` no settings.
 
 **3. Subir o servidor e abrir no celular:**
 

@@ -2,7 +2,7 @@
 
     venv\\Scripts\\python.exe scripts\\test_move.py            # info + bateria + latência (não mexe)
     venv\\Scripts\\python.exe scripts\\test_move.py --mexer    # gira 30° pra cada lado e anda 10 pra frente e volta
-    venv\\Scripts\\python.exe scripts\\test_move.py --calibrar # manda 100 unidades de distância: meça com trena
+    venv\\Scripts\\python.exe scripts\\test_move.py --calibrar # anda e gira 2 s: meça com trena
     venv\\Scripts\\python.exe scripts\\test_move.py --apitar   # robô fala "estou aqui"
 
 Rode com o robô fora da base, em chão livre. Ctrl+C manda parar.
@@ -51,12 +51,14 @@ def main():
             for d in (10, -10):
                 print(f"frente {d}:", r.frente(d))
         if a.calibrar:
-            print("Mandando 100 unidades de distância. Meça quantos cm ele andou.")
-            r.cfg["distancia_por_cm"] = 1
-            r.cfg["passo_max_cm"] = 100
-            r.frente(100)
+            seg = 2.0
+            print(f"Andando {seg:.0f} s na velocidade_remota={r.cfg['velocidade_remota']}. Meça com trena.")
+            r._remoto(giro=0, velocidade=r.cfg["velocidade_remota"], segundos=seg)
             cm = float(input("Quantos cm ele andou? "))
-            print(f"Ponha em config/settings.yaml -> robo.distancia_por_cm: {100 / cm:.2f}")
+            print(f"Girando {seg:.0f} s com giro_remoto={r.cfg['giro_remoto']}.")
+            r._remoto(giro=r.cfg["giro_remoto"], velocidade=0, segundos=seg)
+            g = float(input("Quantos graus ele girou (aprox.)? "))
+            print(f"Ponha em config/settings.yaml: velocidade_cm_s: {cm / seg:.1f}  giro_graus_s: {g / seg:.0f}")
     except KeyboardInterrupt:
         pass
     finally:
