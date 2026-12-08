@@ -4,6 +4,7 @@ O Alfred lê este arquivo em toda ordem. Ele mesmo acrescenta notas com a ferram
 Pode editar à mão. Cada nota começa com a data em que foi vista.
 
 ## Regras de segurança
+- 2026-12-08: NÃO entrar embaixo de móveis (cama, sofá, poltrona, rack): o robô cabe, mas o celular preso em cima bate e cai.
 - 2026-12-08: TAPETES prendem a roda do robô. Não passar por cima de nenhum tapete; contornar.
 - 2026-12-08: Na porta sala → cozinha, a borda do robô bate no batente da porta se ele não entrar bem centralizado (o batente não aparece na câmera). Entrar reto, pelo meio do vão.
 

@@ -105,8 +105,8 @@ class Robo:
         await self.falador.dizer(texto)
 
     async def ao_falar(self, wav: bytes):
-        if not self.pronto or not self.ouvindo:
-            return  # microfone desligado (POST /ouvir ou voz.ouvir no settings)
+        if not self.pronto:
+            return
         try:
             texto = await asyncio.to_thread(self.stt.transcrever_wav, wav)
         except Exception as e:
@@ -115,6 +115,11 @@ class Robo:
             await self.hub.log(f"STT: {e}"[:200])
             await asyncio.sleep(2)
             await self.estado_ocioso()
+            return
+        if not self.ouvindo:
+            # Microfone "desligado": ignora conversa, mas "para" continua valendo (é o freio).
+            if texto and self.eh_parar(texto):
+                await self.ao_texto(texto)
             return
         await self.ao_texto(texto)
 

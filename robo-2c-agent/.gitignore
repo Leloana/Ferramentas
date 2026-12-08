@@ -5,3 +5,5 @@ certs/
 data/logs/
 data/capturas/
 __pycache__/
+data/tour/
+data/mapa/

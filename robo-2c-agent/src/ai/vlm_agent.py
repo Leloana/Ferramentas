@@ -76,15 +76,25 @@ class Cerebro:
             "required": ["obstaculo", "o_que"],
         }
         recorte = recortar(jpeg, self.cfg.get("recorte_obstaculo"))
-        msg = await self._chat([
-            {"role": "user", "images": [base64.b64encode(recorte).decode()], "content":
-             "Esta imagem é um recorte da câmera de um robô aspirador: mostra só o pedaço de chão logo "
-             "à frente dele, por onde ele vai passar nos próximos 40 cm. "
-             "Tem algo nesse pedaço que ele vá bater ou em que vá prender: parede, pé de móvel, "
-             "degrau, pessoa, animal, fio, objeto no chão, TAPETE (tapete prende a roda dele: conta como obstáculo)? "
-             "Coisas cortadas na borda de cima, ao fundo, NÃO contam. Soleira de porta não conta. Veios, desenhos e reflexos do piso "
-             "(mármore, madeira) NÃO são fios nem objetos. Responda em JSON."},
-        ], formato=esquema)
+        perto = await self._sim_nao(recorte, esquema,
+            "Esta imagem é um recorte da câmera de um robô aspirador: mostra só o pedaço de chão logo "
+            "à frente dele, por onde ele vai passar nos próximos 40 cm. "
+            "Tem algo nesse pedaço que ele vá bater ou em que vá prender: parede, pé de móvel, caixa, bacia, "
+            "degrau, pessoa, animal, fio, objeto no chão, TAPETE (tapete prende a roda dele: conta como obstáculo)? "
+            "Coisas cortadas na borda de cima, ao fundo, NÃO contam. Soleira de porta não conta. Veios, desenhos "
+            "e reflexos do piso (mármore, madeira) NÃO são fios nem objetos. Responda em JSON.")
+        if perto[0]:
+            return perto
+        # Móvel baixo por cima (cama, sofá, rack): o robô cabe embaixo, mas o celular preso em cima não.
+        return await self._sim_nao(jpeg, esquema,
+            f"Foto da câmera de um robô aspirador. {self.cfg.get('camera', '')} "
+            "Ele está prestes a entrar EMBAIXO de algum móvel baixo (cama, sofá, poltrona, rack, armário com vão "
+            "embaixo)? Ou seja: logo à frente, a menos de meio metro, tem um móvel suspenso por cima do chão, "
+            "com o chão continuando por baixo dele? Se sim, obstaculo = true e o_que = o móvel. Responda em JSON.")
+
+    async def _sim_nao(self, jpeg: bytes, esquema: dict, pergunta: str) -> tuple[bool, str]:
+        msg = await self._chat([{"role": "user", "images": [base64.b64encode(jpeg).decode()],
+                                 "content": pergunta}], formato=esquema)
         try:
             j = json.loads(msg.get("content", "{}"))
             return bool(j.get("obstaculo")), str(j.get("o_que", ""))
