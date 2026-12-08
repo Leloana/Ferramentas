@@ -22,6 +22,8 @@ Regras:
   e que é preciso gravar a rota.
 - mover só quando a pessoa pedir um movimento manual (ex.: "anda um pouco", "vira pra esquerda").
 - Para olhar algo use capturar_foto com uma pergunta objetiva sobre a imagem.
+- Quando descobrir algo útil e duradouro da casa (um cômodo, onde fica um objeto, um tapete, um
+  obstáculo, um lugar onde empacou), use anotar. Não anote coisas passageiras (pessoas, bagunça).
 - Movimentos manuais (mover) são curtos: até 50 cm ou 120 graus por vez.
 - Antes de uma tarefa demorada (ir a algum lugar), diga em poucas palavras o que vai fazer.
 - Termine sempre com uma resposta curta em português, de uma ou duas frases, que será falada em voz alta.
@@ -76,8 +78,11 @@ class Cerebro:
         msg = await self._chat([
             {"role": "user", "images": [base64.b64encode(jpeg).decode()], "content":
              f"Esta foto é da câmera de um robô aspirador. {self.cfg.get('camera', '')} "
-             "Há algum obstáculo (parede, móvel, degrau, pessoa, animal, fio) a menos de meio metro, "
-             "bem na frente, que impeça andar mais 30 cm? Responda em JSON."},
+             "Olhe só o chão logo à frente do robô (a faixa logo acima do corpo dele na imagem). "
+             "Tem algo ali, a menos de uns 40 cm, que ele vá bater se andar mais um pouco: parede, pé de móvel, "
+             "degrau, pessoa, animal, fio, objeto no chão, TAPETE (tapete prende a roda dele: conta como obstáculo)? "
+             "Coisas ao fundo, longe, NÃO contam. Soleira de porta não conta. Veios, desenhos e reflexos do piso "
+             "(mármore, madeira) NÃO são fios nem objetos. Responda em JSON."},
         ], formato=esquema)
         try:
             j = json.loads(msg.get("content", "{}"))
@@ -127,6 +132,11 @@ class Cerebro:
         dias = ["segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo"]
         agora = time.localtime()
         quando = f"\nAgora é {dias[agora.tm_wday]}, {time.strftime('%d/%m/%Y, %H:%M', agora)}."
+        from src.config import ler_memoria
+
+        memoria = ler_memoria()
+        if memoria:
+            quando += "\n\nO que você já sabe da casa (memória persistente):\n" + memoria
         mensagens = [{"role": "system", "content": SISTEMA + quando}, {"role": "user", "content": ordem}]
         for _ in range(self.cfg.get("max_rodadas_ferramentas", 12)):
             if ao_trecho:

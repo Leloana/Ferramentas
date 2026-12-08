@@ -38,6 +38,8 @@ class RoboCliente:
         self._dev = None
         self.medidas: list[Medida] = []
         self._abortar = threading.Event()
+        self._alvo: tuple[int, int] | None = None
+        self._thread_direcao: threading.Thread | None = None
 
     # ------------------------------------------------------------------ conexão
     def conectar(self) -> dict:
@@ -110,7 +112,27 @@ class RoboCliente:
             self._remoto(giro=g, velocidade=0, segundos=abs(graus) / self.cfg["giro_graus_s"])
         return self._registrar(f"girar {graus}", t0, True)
 
+    # ------------------------------------------------------- direção contínua
+    def dirigir(self, giro: int, velocidade: int) -> None:
+        """Começa (ou muda) um movimento contínuo: uma thread reenvia o comando a cada 0,25 s
+        até parar() ser chamado. Não bloqueia."""
+        self._exigir()
+        self._alvo = (int(giro), int(velocidade))
+        if self._thread_direcao is None or not self._thread_direcao.is_alive():
+            self._abortar.clear()
+            self._thread_direcao = threading.Thread(target=self._laco_direcao, daemon=True)
+            self._thread_direcao.start()
+
+    def _laco_direcao(self):
+        while self._alvo is not None and not self._abortar.is_set():
+            try:
+                self._miot_move(*self._alvo)
+            except Exception as e:
+                log.warning("Comando de direção falhou: %s", e)
+            time.sleep(0.25)
+
     def parar(self) -> None:
+        self._alvo = None
         self._abortar.set()  # corta o laço do _remoto mesmo rodando em outra thread
         if self._dev is None:
             return

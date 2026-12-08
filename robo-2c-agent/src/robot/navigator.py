@@ -66,6 +66,41 @@ class Navegador:
         self._log(tipo, valor, "ok", t0, f"comando {m.ms:.0f} ms")
         return "ok"
 
+    async def andar(self, segundos_max: float = 8.0, giro: int = 0, ao_progresso=None) -> str:
+        """Anda pra frente sem parar, olhando pela câmera a cada ~2 s; para no obstáculo,
+        no tempo máximo, com "para" ou se o celular sumir. Devolve o motivo da parada."""
+        self._conferir()
+        self.cancelado.clear()
+        t0 = time.perf_counter()
+        checar = self.cfg["navegacao"]["checar_obstaculo"]
+        if checar:  # olha antes de sair
+            obst, oque = await self.checar_obstaculo(await self.tirar_foto())
+            if obst:
+                self._log("andar", 0, "bloqueado", t0, oque)
+                return f"não saí: obstáculo ({oque or 'algo na frente'})"
+        v = self.cfg["robo"]["velocidade_remota"]
+        await asyncio.to_thread(self.robo.dirigir, giro, v)
+        motivo = "tempo"
+        try:
+            while time.perf_counter() - t0 < segundos_max:
+                self._conferir()
+                if checar:
+                    obst, oque = await self.checar_obstaculo(await self.tirar_foto())
+                    if obst:
+                        motivo = f"obstáculo: {oque or 'algo na frente'}"
+                        break
+                else:
+                    await asyncio.sleep(0.3)
+        finally:
+            self.robo.parar()
+        seg = time.perf_counter() - t0
+        cm = round(seg * self.cfg["robo"]["velocidade_cm_s"])
+        self.historico.append({"tipo": "frente", "valor": cm})
+        self._log("andar", cm, motivo, t0, f"{seg:.1f}s")
+        if ao_progresso:
+            await ao_progresso(f"andei ~{cm} cm ({motivo})")
+        return f"andei uns {cm} cm em {seg:.0f} s e parei ({motivo})"
+
     async def seguir(self, passos: list[dict], ao_progresso=None) -> str:
         """Executa uma rota gravada, quebrando passos longos em pedaços de passo_max_cm."""
         lim = self.cfg["robo"]["passo_max_cm"]

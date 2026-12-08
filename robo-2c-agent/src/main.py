@@ -195,6 +195,8 @@ class Robo:
         self.nav.cancelado.clear()
         self.em_movimento = True
         try:
+            if acao == "andar":  # contínuo, valor = segundos máximos
+                return await self.nav.andar(segundos_max=valor or 8)
             return await self.nav.passo(acao, valor, checar=False)
         finally:
             self.em_movimento = False

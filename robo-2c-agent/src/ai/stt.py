@@ -54,8 +54,55 @@ class Transcritor:
         if sr != 16000:  # o celular já manda 16 kHz; isto é só por garantia
             idx = np.linspace(0, len(audio) - 1, int(len(audio) * 16000 / sr))
             audio = np.interp(idx, np.arange(len(audio)), audio).astype(np.float32)
+        self._guardar(wav)
         segs, _ = self.carregar().transcribe(
-            audio, language=self.cfg["idioma"], beam_size=1, vad_filter=True,
+            audio, language=self.cfg["idioma"], beam_size=5, vad_filter=True,
             condition_on_previous_text=False, hotwords=self.cfg.get("hotwords"),
         )
-        return " ".join(s.text.strip() for s in segs).strip()
+        bons = []
+        for s in segs:
+            # Ruído (motor do robô, silêncio) vira texto inventado: "Tchau, tchau", "Obrigado"...
+            if s.no_speech_prob > 0.6 or s.avg_logprob < -1.0 or s.compression_ratio > 2.4:
+                log.info("descartado (ruído): %r nsp=%.2f lp=%.2f", s.text, s.no_speech_prob, s.avg_logprob)
+                continue
+            bons.append(s.text.strip())
+        texto = " ".join(bons).strip()
+        if _alucinacao(texto):
+            log.info("descartado (alucinação típica): %r", texto)
+            return ""
+        return texto
+
+    def _guardar(self, wav: bytes):
+        """Guarda as últimas 30 falas em data/logs/falas/ pra conferir o que o celular manda."""
+        from src.config import DIR_LOGS
+
+        pasta = DIR_LOGS / "falas"
+        pasta.mkdir(exist_ok=True)
+        arqs = sorted(pasta.glob("*.wav"))
+        for velho in arqs[:-29]:
+            velho.unlink(missing_ok=True)
+        (pasta / f"{time.strftime('%Y%m%d_%H%M%S')}_{int(time.time() * 1000) % 1000:03d}.wav").write_bytes(wav)
+
+
+# Frases que o Whisper inventa quando recebe ruído ou silêncio em português
+_ALUCINACOES = {
+    "tchau", "tchau tchau", "tchau tchau tchau", "obrigado", "obrigada", "e ai", "legendas pela comunidade amara org",
+    "inscreva se", "obrigado por assistir", "ate a proxima", "ate logo", "valeu", "musica", "aplausos",
+}
+
+
+def _alucinacao(texto: str) -> bool:
+    import re
+    import unicodedata
+
+    t = unicodedata.normalize("NFD", texto.lower())
+    t = "".join(c for c in t if unicodedata.category(c) != "Mn")
+    t = re.sub(r"[^a-z ]", " ", t)
+    t = re.sub(r"\s+", " ", t).strip()
+    if not t:
+        return True
+    if t in _ALUCINACOES:
+        return True
+    palavras = t.split()
+    # mesma palavra repetida muitas vezes ("alfred alfred alfred alfred")
+    return len(palavras) >= 4 and len(set(palavras)) == 1

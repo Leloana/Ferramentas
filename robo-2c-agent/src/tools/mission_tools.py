@@ -27,6 +27,12 @@ FERRAMENTAS = [
             "required": ["acao", "valor"]},
     }},
     {"type": "function", "function": {
+        "name": "andar",
+        "description": "Anda pra frente sem parar, olhando a câmera, até achar um obstáculo ou passar o tempo máximo. Use pra 'segue em frente', 'vai até a parede'.",
+        "parameters": {"type": "object", "properties": {
+            "segundos": {"type": "integer", "description": "tempo máximo, de 2 a 20 (padrão 8)"}}},
+    }},
+    {"type": "function", "function": {
         "name": "capturar_foto",
         "description": "Tira uma foto com a câmera do robô, mostra na tela e responde uma pergunta sobre ela. Ex.: 'o pote de ração tem ração?'",
         "parameters": {"type": "object", "properties": {
@@ -41,6 +47,14 @@ FERRAMENTAS = [
         "name": "bateria",
         "description": "Diz a porcentagem de bateria do robô.",
         "parameters": {"type": "object", "properties": {}},
+    }},
+    {"type": "function", "function": {
+        "name": "anotar",
+        "description": "Guarda uma nota duradoura na memória da casa (ex.: 'tapete de crochê em frente ao lava-louça'). Fica salva pras próximas ordens.",
+        "parameters": {"type": "object", "properties": {
+            "comodo": {"type": "string", "description": "sala, cozinha, quarto..."},
+            "nota": {"type": "string"}},
+            "required": ["comodo", "nota"]},
     }},
     {"type": "function", "function": {
         "name": "falar",
@@ -59,7 +73,7 @@ class Ferramentas:
         f = getattr(self, f"t_{nome}", None)
         if f is None:
             return f"ERRO: ferramenta {nome} não existe"
-        if nome not in ("ir_para", "mover"):
+        if nome not in ("ir_para", "mover", "andar"):
             return await f(**args)
         # Robô andando: interromper a fala não cancela a missão (só "para" cancela)
         self.app.em_movimento = True
@@ -91,6 +105,10 @@ class Ferramentas:
         r = await self.app.nav.passo(acao, int(valor))
         return r
 
+    async def t_andar(self, segundos: int = 8) -> str:
+        self.app.exigir_robo()
+        return await self.app.nav.andar(segundos_max=max(2, min(20, int(segundos))))
+
     async def t_capturar_foto(self, pergunta: str) -> str:
         jpeg = await self.app.hub.tirar_foto()
         arq = DIR_CAPTURAS / f"{time.strftime('%Y%m%d_%H%M%S')}.jpg"
@@ -108,6 +126,12 @@ class Ferramentas:
         self.app.exigir_robo()
         b = self.app.robo.bateria()
         return f"{b}%" if b is not None else "não consegui ler a bateria"
+
+    async def t_anotar(self, comodo: str, nota: str) -> str:
+        from src.config import anotar_memoria
+
+        anotar_memoria(comodo, nota)
+        return "anotado"
 
     async def t_falar(self, texto: str) -> str:
         await self.app.falar(texto)

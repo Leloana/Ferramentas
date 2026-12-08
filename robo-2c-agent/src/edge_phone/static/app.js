@@ -9,7 +9,7 @@ const ROSTOS = { azul: "👂", verde: "🙂", vermelho: "😕", cinza: "🤖" };
 // seguida pra contar como "falou por cima": evita que a própria voz do robô o interrompa.
 // ?interromper=0 na URL desliga a interrupção.
 const VAD = { limiar: 0.02, silencioMs: 800, minFalaMs: 350, maxFalaMs: 12000,
-              limiarInterromper: 0.06, interromperMs: 300,
+              limiarInterromper: 0.1, interromperMs: 500,
               interromper: new URLSearchParams(location.search).get("interromper") !== "0" };
 
 const $ = (id) => document.getElementById(id);
@@ -172,10 +172,14 @@ function paraWav(partes, srIn) {
   const total = partes.reduce((n, p) => n + p.length, 0);
   const tudo = new Float32Array(total); let o = 0;
   for (const p of partes) { tudo.set(p, o); o += p.length; }
+  // Normalmente o AudioContext já roda a 16 kHz. Se não deu, faz média por bloco (filtro simples
+  // contra aliasing) em vez de pegar uma amostra a cada N.
   const srOut = 16000, razao = srIn / srOut, n = Math.floor(total / razao);
   const pcm = new Int16Array(n);
   for (let i = 0; i < n; i++) {
-    const v = Math.max(-1, Math.min(1, tudo[Math.floor(i * razao)]));
+    const a = Math.floor(i * razao), b = Math.max(a + 1, Math.floor((i + 1) * razao));
+    let soma = 0; for (let k = a; k < b; k++) soma += tudo[k];
+    const v = Math.max(-1, Math.min(1, soma / (b - a)));
     pcm[i] = v < 0 ? v * 0x8000 : v * 0x7fff;
   }
   const buf = new ArrayBuffer(44 + pcm.byteLength), dv = new DataView(buf);
@@ -206,7 +210,8 @@ $("iniciar").onclick = async () => {
     return;
   }
   try {
-    audioCtx = new AudioContext();
+    try { audioCtx = new AudioContext({ sampleRate: 16000 }); }
+    catch (e) { audioCtx = new AudioContext(); }
     // Câmera de trás (a que olha pra frente do robô quando a tela fica virada pra você).
     const traseira = new URLSearchParams(location.search).get("camera") !== "frontal";
     const stream = await navigator.mediaDevices.getUserMedia({
