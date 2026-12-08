@@ -1,0 +1,190 @@
+// Cabeça do robô: câmera, microfone com VAD, fala e cor de estado.
+"use strict";
+
+const FOTO = 1, AUDIO = 2, FALA = 3;
+const ROSTOS = { azul: "👂", verde: "🙂", vermelho: "😕", cinza: "🤖" };
+
+// VAD por energia. Ajuste se o barulho do robô disparar falas falsas.
+const VAD = { limiar: 0.02, silencioMs: 800, minFalaMs: 350, maxFalaMs: 12000 };
+
+const $ = (id) => document.getElementById(id);
+let ws = null, video = $("preview"), falando = false, wakeLock = null;
+let audioCtx = null;
+
+function setEstado(cor, texto) {
+  document.body.classList.remove("azul", "verde", "vermelho", "cinza");
+  document.body.classList.add(cor);
+  $("rosto").textContent = ROSTOS[cor] || "🤖";
+  if (texto !== undefined) $("texto").textContent = texto;
+}
+
+// ---------------------------------------------------------------- conexão
+function conectar() {
+  const proto = location.protocol === "https:" ? "wss" : "ws";
+  ws = new WebSocket(`${proto}://${location.host}/ws`);
+  ws.binaryType = "arraybuffer";
+  ws.onopen = () => { $("conexao").textContent = "conectado"; ws.send(JSON.stringify({ type: "hello" })); };
+  ws.onclose = () => {
+    $("conexao").textContent = "desconectado";
+    setEstado("vermelho", "Sem conexão com o PC");
+    setTimeout(conectar, 1500);
+  };
+  ws.onmessage = async (ev) => {
+    if (typeof ev.data !== "string") {
+      const b = new Uint8Array(ev.data);
+      if (b[0] === FALA) tocar(b.slice(1).buffer);
+      return;
+    }
+    const m = JSON.parse(ev.data);
+    if (m.type === "estado") { setEstado(m.cor, m.texto); $("sub").textContent = ""; }
+    else if (m.type === "log") $("sub").textContent = m.texto;
+    else if (m.type === "foto") enviarFoto();
+    else if (m.type === "mostrar") mostrar(m.jpeg_b64);
+  };
+}
+setInterval(() => { if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: "ping" })); }, 1000);
+
+function enviarBinario(tipo, buf) {
+  if (!ws || ws.readyState !== 1) return;
+  const out = new Uint8Array(buf.byteLength + 1);
+  out[0] = tipo; out.set(new Uint8Array(buf), 1);
+  ws.send(out.buffer);
+}
+
+// ---------------------------------------------------------------- câmera
+async function enviarFoto() {
+  if (!video.videoWidth) return;
+  const c = document.createElement("canvas");
+  const escala = Math.min(1, 1280 / video.videoWidth);
+  c.width = video.videoWidth * escala; c.height = video.videoHeight * escala;
+  c.getContext("2d").drawImage(video, 0, 0, c.width, c.height);
+  const blob = await new Promise((r) => c.toBlob(r, "image/jpeg", 0.85));
+  enviarBinario(FOTO, await blob.arrayBuffer());
+}
+
+function mostrar(b64) {
+  const img = $("foto");
+  img.src = "data:image/jpeg;base64," + b64;
+  img.style.display = "block";
+  clearTimeout(mostrar.t);
+  mostrar.t = setTimeout(() => (img.style.display = "none"), 6000);
+}
+$("foto").onclick = () => ($("foto").style.display = "none");
+
+// ---------------------------------------------------------------- fala do robô
+async function tocar(buf) {
+  try {
+    const audio = await audioCtx.decodeAudioData(buf);
+    const src = audioCtx.createBufferSource();
+    src.buffer = audio; src.connect(audioCtx.destination);
+    falando = true;  // não escuta a própria voz
+    src.onended = () => setTimeout(() => (falando = false), 300);
+    src.start();
+  } catch (e) { console.error("tocar", e); falando = false; }
+}
+
+// ---------------------------------------------------------------- microfone + VAD
+const WORKLET = `
+class Cap extends AudioWorkletProcessor {
+  process(inputs) { const ch = inputs[0][0]; if (ch) this.port.postMessage(ch.slice(0)); return true; }
+}
+registerProcessor("cap", Cap);`;
+
+async function iniciarMic(stream) {
+  const url = URL.createObjectURL(new Blob([WORKLET], { type: "application/javascript" }));
+  await audioCtx.audioWorklet.addModule(url);
+  const src = audioCtx.createMediaStreamSource(stream);
+  const node = new AudioWorkletNode(audioCtx, "cap");
+  src.connect(node);
+  const sr = audioCtx.sampleRate;
+  let partes = [], emFala = false, inicio = 0, ultimoSom = 0, preRoll = [];
+
+  node.port.onmessage = (ev) => {
+    const ch = ev.data;
+    let s = 0; for (let i = 0; i < ch.length; i++) s += ch[i] * ch[i];
+    const rms = Math.sqrt(s / ch.length);
+    const agora = performance.now();
+    $("mic").textContent = "mic: " + "▮".repeat(Math.min(10, Math.round(rms * 200)));
+    if (falando) { emFala = false; partes = []; return; }
+    if (rms > VAD.limiar) {
+      if (!emFala) { emFala = true; inicio = agora; partes = preRoll.slice(); document.body.classList.add("ouvindo-voz"); }
+      ultimoSom = agora;
+    }
+    if (emFala) {
+      partes.push(ch);
+      const dur = agora - inicio;
+      if (agora - ultimoSom > VAD.silencioMs || dur > VAD.maxFalaMs) {
+        emFala = false; document.body.classList.remove("ouvindo-voz");
+        if (dur - VAD.silencioMs >= VAD.minFalaMs) enviarBinario(AUDIO, paraWav(partes, sr));
+        partes = [];
+      }
+    } else {
+      preRoll.push(ch); if (preRoll.length > 12) preRoll.shift();  // ~0,25 s antes do disparo
+    }
+  };
+}
+
+function paraWav(partes, srIn) {
+  const total = partes.reduce((n, p) => n + p.length, 0);
+  const tudo = new Float32Array(total); let o = 0;
+  for (const p of partes) { tudo.set(p, o); o += p.length; }
+  const srOut = 16000, razao = srIn / srOut, n = Math.floor(total / razao);
+  const pcm = new Int16Array(n);
+  for (let i = 0; i < n; i++) {
+    const v = Math.max(-1, Math.min(1, tudo[Math.floor(i * razao)]));
+    pcm[i] = v < 0 ? v * 0x8000 : v * 0x7fff;
+  }
+  const buf = new ArrayBuffer(44 + pcm.byteLength), dv = new DataView(buf);
+  const w = (o, s) => [...s].forEach((c, i) => dv.setUint8(o + i, c.charCodeAt(0)));
+  w(0, "RIFF"); dv.setUint32(4, 36 + pcm.byteLength, true); w(8, "WAVE"); w(12, "fmt ");
+  dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+  dv.setUint32(24, srOut, true); dv.setUint32(28, srOut * 2, true); dv.setUint16(32, 2, true);
+  dv.setUint16(34, 16, true); w(36, "data"); dv.setUint32(40, pcm.byteLength, true);
+  new Int16Array(buf, 44).set(pcm);
+  return buf;
+}
+
+// ---------------------------------------------------------------- início
+async function manterTelaAcesa() {
+  try {
+    wakeLock = await navigator.wakeLock.request("screen");
+    wakeLock.addEventListener("release", () => (wakeLock = null));
+  } catch (e) { console.warn("wakeLock", e); }
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && !wakeLock) manterTelaAcesa();
+});
+
+$("iniciar").onclick = async () => {
+  if (!navigator.mediaDevices || !window.isSecureContext) {
+    setEstado("vermelho", "Precisa de origem segura");
+    $("sub").textContent = "Ative chrome://flags/#unsafely-treat-insecure-origin-as-secure com " + location.origin + " ou use https.";
+    return;
+  }
+  try {
+    audioCtx = new AudioContext();
+    // Câmera de trás (a que olha pra frente do robô quando a tela fica virada pra você).
+    const traseira = new URLSearchParams(location.search).get("camera") !== "frontal";
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: traseira ? "environment" : "user", width: { ideal: 1280 }, height: { ideal: 720 } },
+      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+    });
+    video.srcObject = stream;
+    await iniciarMic(stream);
+    await manterTelaAcesa();
+    try { await document.documentElement.requestFullscreen(); } catch (e) {}
+    $("iniciar").remove();
+    document.body.classList.add("pronto");
+    conectar();
+  } catch (e) {
+    setEstado("vermelho", "Não consegui abrir câmera/mic");
+    $("sub").textContent = String(e);
+  }
+};
+
+$("entrada").onsubmit = (ev) => {
+  ev.preventDefault();
+  const t = $("campo").value.trim();
+  if (t && ws && ws.readyState === 1) ws.send(JSON.stringify({ type: "texto", texto: t }));
+  $("campo").value = "";
+};

@@ -1,0 +1,38 @@
+[project]
+name = "robo-2c-agent"
+version = "0.1.0"
+description = "Xiaomi Vacuum-Mop 2C + celular como cabeça + IA local (Whisper, Qwen3.5 VL, Piper)"
+requires-python = ">=3.11"
+# python-miio é instalado com --no-deps: a dependência netifaces não tem wheel no Windows (ver README)
+dependencies = [
+    "fastapi",
+    "uvicorn[standard]",
+    "faster-whisper",
+    "piper-tts",
+    "httpx",
+    "pyyaml",
+    "python-dotenv",
+    "pillow",
+    "numpy",
+    "click",
+    "cryptography",
+    "construct>=2.10.56,<3",
+    "zeroconf",
+    "attrs",
+    "pytz",
+    "appdirs",
+    "tqdm",
+    "micloud",
+    "croniter",
+    "defusedxml",
+    "pydantic<2",
+    "pycryptodome",
+    "nvidia-cublas-cu12",
+    "nvidia-cudnn-cu12==9.*",
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]

@@ -1,0 +1,7 @@
+venv/
+.env
+models/
+certs/
+data/logs/
+data/capturas/
+__pycache__/

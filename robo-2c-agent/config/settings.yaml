@@ -1,0 +1,54 @@
+# Configuração do robo-2c-agent. Segredos (token do robô) ficam no .env, não aqui.
+
+robo:
+  # IP achado na rede em 2026-12-08 (scripts/descobrir.py). O token vem de ROBO_TOKEN no .env.
+  ip: 192.168.15.26
+  # "auto" lê o modelo do próprio robô (miIO.info). Também aceita "dreame" ou "roborock".
+  protocolo: auto
+  # Ação MIoT de movimento manual dos Dreame (Xiaomi 1C/2C/Mop 2). Mude só se o spec do seu modelo for outro.
+  # https://home.miot-spec.com/spec/<modelo>
+  move_siid: 21
+  move_aiid: 1
+  # Quantas unidades do campo "distância" do robô dão 1 cm. Desconhecido até calibrar
+  # (scripts/test_move.py --calibrar): mande 100 unidades, meça com trena, ponha 100/cm_medidos.
+  distancia_por_cm: 1
+  # Limites de segurança de cada macro-passo
+  passo_max_cm: 50
+  giro_max_graus: 120
+  # Velocidade (cm/s) usada pra estimar quanto tempo esperar o passo acabar
+  velocidade_cm_s: 20
+  giro_graus_s: 60
+
+servidor:
+  host: 0.0.0.0
+  # 8000 é do karaokê; 8020 figurinhas; 8030 partitura.
+  porta: 8040
+  # https: true gera um certificado autoassinado (aceita o aviso uma vez no celular, sem precisar da flag do Chrome)
+  https: false
+  # Se o celular sumir por mais que isso durante uma missão, o robô para (heartbeat)
+  heartbeat_s: 3.0
+
+stt:
+  # Já está no cache do HF (usado pelo karaokê): mobiuslabsgmbh/faster-whisper-large-v3-turbo
+  modelo: mobiuslabsgmbh/faster-whisper-large-v3-turbo
+  device: cuda
+  compute_type: float16
+  idioma: pt
+
+llm:
+  # Ollama (qwen3.5:9b tem visão + tool calling; o local_agent usa o mesmo)
+  url: http://localhost:11434
+  modelo: qwen3.5:9b
+  pensar: false
+  keep_alive: 30m
+  max_rodadas_ferramentas: 12
+
+tts:
+  # Voz Piper pt-BR reaproveitada do despertador (RTF 0,06 no i5, roda na CPU e deixa a GPU livre)
+  modelo: models/pt_BR-faber-medium.onnx
+
+navegacao:
+  # A cada macro-passo pra frente, tira foto e pergunta ao modelo se tem obstáculo (ciclo X -> X+1)
+  checar_obstaculo: true
+  # Palavras que interrompem qualquer missão na hora
+  palavras_parar: [para, pare, parar, chega, stop, cancela]

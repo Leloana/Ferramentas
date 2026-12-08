@@ -1,0 +1,4 @@
+{
+  "_como_usar": "Grave com scripts/record_landmark.py. Cada local tem passos a partir da base de carga: frente (cm, negativo = ré) e girar (graus, positivo = esquerda). 'referencia' é a foto de quando ele chegou, usada pra conferir.",
+  "locais": {}
+}

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0b3d91">
+<title>Robô</title>
+<style>
+  :root { --cor: #0b3d91; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--cor); color: #fff;
+    font-family: system-ui, sans-serif; overflow: hidden; transition: background .25s; }
+  body.azul { --cor: #0b3d91; }
+  body.verde { --cor: #0f7a2e; }
+  body.vermelho { --cor: #a3141b; }
+  body.cinza { --cor: #333; }
+  #centro { position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; text-align: center; padding: 6vw; gap: 3vh; }
+  #rosto { font-size: 28vw; line-height: 1; }
+  body.ouvindo-voz #rosto { transform: scale(1.08); }
+  #texto { font-size: 7vw; font-weight: 600; }
+  #sub { font-size: 4.5vw; opacity: .85; min-height: 2em; }
+  #iniciar { font-size: 6vw; padding: 3vh 8vw; border: 0; border-radius: 16px;
+    background: #fff; color: #0b3d91; font-weight: 700; }
+  #foto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain;
+    background: #000; display: none; }
+  #preview { position: absolute; right: 2vw; bottom: 2vw; width: 22vw; border-radius: 8px;
+    opacity: .7; }
+  #barra { position: absolute; left: 0; right: 0; top: 0; display: flex; gap: 2vw; padding: 2vw;
+    font-size: 3.5vw; opacity: .8; justify-content: space-between; }
+  #entrada { position: absolute; left: 2vw; bottom: 2vw; width: 70vw; display: none; }
+  #entrada input { width: 100%; font-size: 4vw; padding: 1.5vh 2vw; border-radius: 8px; border: 0; }
+  body.pronto #entrada { display: block; }
+</style>
+</head>
+<body class="cinza">
+  <div id="barra"><span id="conexao">desconectado</span><span id="mic">mic: —</span></div>
+  <div id="centro">
+    <div id="rosto">🤖</div>
+    <div id="texto">Toque para começar</div>
+    <div id="sub">Libera câmera, microfone e deixa a tela acesa.</div>
+    <button id="iniciar">Iniciar</button>
+  </div>
+  <video id="preview" autoplay playsinline muted></video>
+  <img id="foto" alt="">
+  <form id="entrada"><input id="campo" placeholder="ou digite um comando…" autocomplete="off"></form>
+  <script src="/static/app.js"></script>
+</body>
+</html>
