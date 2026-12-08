@@ -5,7 +5,7 @@ Pode editar à mão. Cada nota começa com a data em que foi vista.
 
 ## Regras de segurança
 - 2026-12-08: TAPETES prendem a roda do robô. Não passar por cima de nenhum tapete; contornar.
-- 2026-12-08: A soleira de granito da porta sala → cozinha é alta para ele; ele sobe devagar e pode empacar.
+- 2026-12-08: Na porta sala → cozinha, a borda do robô bate no batente da porta se ele não entrar bem centralizado (o batente não aparece na câmera). Entrar reto, pelo meio do vão.
 
 ## Cômodos
 ### Sala (piso de madeira)
@@ -20,5 +20,6 @@ Pode editar à mão. Cada nota começa com a data em que foi vista.
 - 2026-12-08: Entrada pela porta da sala, passando pela soleira de granito.
 - 2026-12-08: Armários e lava-louça à esquerda de quem entra; tapete de crochê branco e amarelo no chão em frente ao lava-louça. NÃO passar.
 - 2026-12-08: Geladeira branca à direita de quem entra.
-- 2026-12-08: No fundo: lixeira de inox e, ao lado dela, um pote rosa/roxo no chão (provável pote de ração). Depois há uma área de serviço.
+- 2026-12-08: No fundo, à esquerda da lixeira de inox, encostada na parede sob o quadro de luz: CAIXA DE AREIA DO GATO (bacia roxa com areia e pazinha, sobre bandeja rosa). NÃO é o pote de ração. Não encostar nem subir na bandeja (o robô parou em cima dela uma vez). Ao lado, porta para a área de serviço.
+- 2026-12-08: O pote de ração ainda não foi encontrado (não fica na cozinha perto da caixa de areia).
 - 2026-12-08: Os veios do mármore e os reflexos NÃO são fios nem objetos (o modelo já confundiu).

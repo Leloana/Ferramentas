@@ -75,13 +75,14 @@ class Cerebro:
             "properties": {"obstaculo": {"type": "boolean"}, "o_que": {"type": "string"}},
             "required": ["obstaculo", "o_que"],
         }
+        recorte = recortar(jpeg, self.cfg.get("recorte_obstaculo"))
         msg = await self._chat([
-            {"role": "user", "images": [base64.b64encode(jpeg).decode()], "content":
-             f"Esta foto é da câmera de um robô aspirador. {self.cfg.get('camera', '')} "
-             "Olhe só o chão logo à frente do robô (a faixa logo acima do corpo dele na imagem). "
-             "Tem algo ali, a menos de uns 40 cm, que ele vá bater se andar mais um pouco: parede, pé de móvel, "
+            {"role": "user", "images": [base64.b64encode(recorte).decode()], "content":
+             "Esta imagem é um recorte da câmera de um robô aspirador: mostra só o pedaço de chão logo "
+             "à frente dele, por onde ele vai passar nos próximos 40 cm. "
+             "Tem algo nesse pedaço que ele vá bater ou em que vá prender: parede, pé de móvel, "
              "degrau, pessoa, animal, fio, objeto no chão, TAPETE (tapete prende a roda dele: conta como obstáculo)? "
-             "Coisas ao fundo, longe, NÃO contam. Soleira de porta não conta. Veios, desenhos e reflexos do piso "
+             "Coisas cortadas na borda de cima, ao fundo, NÃO contam. Soleira de porta não conta. Veios, desenhos e reflexos do piso "
              "(mármore, madeira) NÃO são fios nem objetos. Responda em JSON."},
         ], formato=esquema)
         try:
@@ -207,6 +208,22 @@ class Frases:
         f = limpar_fala(self.buf, vazio="")
         self.buf = ""
         return f
+
+
+def recortar(jpeg: bytes, caixa: list | None) -> bytes:
+    """Corta a imagem na caixa [x0, y0, x1, y1] em frações (0-1). Sem caixa, devolve igual."""
+    if not caixa:
+        return jpeg
+    import io
+
+    from PIL import Image
+
+    im = Image.open(io.BytesIO(jpeg))
+    w, h = im.size
+    x0, y0, x1, y1 = caixa
+    out = io.BytesIO()
+    im.crop((int(x0 * w), int(y0 * h), int(x1 * w), int(y1 * h))).save(out, "JPEG", quality=90)
+    return out.getvalue()
 
 
 def limpar_fala(texto: str, vazio: str = "Pronto.") -> str:

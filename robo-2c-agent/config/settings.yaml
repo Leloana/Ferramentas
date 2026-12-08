@@ -45,16 +45,25 @@ llm:
   pensar: false
   keep_alive: 30m
   max_rodadas_ferramentas: 12
+  # Pedaço da foto que é "o chão logo à frente" (x0, y0, x1, y1 em frações da imagem em pé).
+  # Ajustado na foto real (2026-12-08, celular mais pra trás, câmera ultra-angular "camera 2"):
+  # a borda da frente do robô fica em ~58-62% da altura.
+  recorte_obstaculo: [0.08, 0.36, 0.92, 0.62]
   # Como a câmera está montada (vai no prompt de toda pergunta sobre imagem)
   camera: >-
-    A câmera é a traseira de um celular preso em cima do robô, olhando pra frente e inclinada
-    pro chão. A faixa de baixo da imagem mostra um pedaço do próprio robô: ignore essa parte.
+    A câmera é a ultra-angular traseira de um celular preso em cima do robô, mais pra trás,
+    olhando pra frente e inclinada pro chão. A parte de baixo da imagem (uns 40%) é o próprio
+    robô (tampa branca com botões e o sensor redondo): ignore essa parte. A imagem é grande
+    angular, então as bordas ficam um pouco curvas e as coisas parecem mais longe do que estão.
 
 tts:
   # Voz Piper pt-BR reaproveitada do despertador (RTF 0,06 no i5, roda na CPU e deixa a GPU livre)
   modelo: models/pt_BR-faber-medium.onnx
 
 voz:
+  # false = não ouve nada (útil quando tem gente conversando perto). Muda na hora com
+  # POST /ouvir {"ligado": true|false} ou scripts/pilotar.py ouvir 0|1
+  ouvir: false
   # Palavra de ativação: com o microfone sempre ligado, só obedece quando ouve o nome
   # (ou durante uma conversa já aberta). "Para" funciona sempre, mesmo sem o nome.
   nome: Alfred

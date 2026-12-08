@@ -18,6 +18,20 @@ from src.config import DIR_LOGS
 log = logging.getLogger(__name__)
 
 
+def diferenca(a: bytes, b: bytes) -> float:
+    """Quanto duas fotos diferem (0 = iguais), em miniatura cinza 64x36, ignorando o corpo do robô."""
+    import io
+
+    from PIL import Image, ImageChops, ImageStat
+
+    def mini(j):
+        im = Image.open(io.BytesIO(j)).convert("L")
+        w, h = im.size
+        return im.crop((0, 0, w, int(h * 0.7))).resize((36, 64))
+
+    return ImageStat.Stat(ImageChops.difference(mini(a), mini(b))).mean[0]
+
+
 class MissaoCancelada(Exception):
     pass
 
@@ -73,26 +87,42 @@ class Navegador:
         self.cancelado.clear()
         t0 = time.perf_counter()
         checar = self.cfg["navegacao"]["checar_obstaculo"]
+        primeira = await self.tirar_foto()
         if checar:  # olha antes de sair
-            obst, oque = await self.checar_obstaculo(await self.tirar_foto())
+            obst, oque = await self.checar_obstaculo(primeira)
             if obst:
                 self._log("andar", 0, "bloqueado", t0, oque)
                 return f"não saí: obstáculo ({oque or 'algo na frente'})"
         v = self.cfg["robo"]["velocidade_remota"]
         await asyncio.to_thread(self.robo.dirigir, giro, v)
         motivo = "tempo"
+        anterior, parado_desde = primeira, None
         try:
             while time.perf_counter() - t0 < segundos_max:
                 self._conferir()
+                await asyncio.sleep(0.5)
+                foto = await self.tirar_foto()
+                # Se a imagem não muda, as rodas estão patinando (soleira, tapete, encostado)
+                d = diferenca(anterior, foto)
+                log.info("andar: diferença entre fotos %.1f", d)
+                if d < self.cfg["navegacao"].get("limiar_parado", 6.0):
+                    parado_desde = parado_desde or time.perf_counter()
+                    if time.perf_counter() - parado_desde > 3:
+                        motivo = "preso: a imagem não muda, as rodas devem estar patinando"
+                        break
+                else:
+                    parado_desde = None
+                anterior = foto
                 if checar:
-                    obst, oque = await self.checar_obstaculo(await self.tirar_foto())
+                    obst, oque = await self.checar_obstaculo(foto)
                     if obst:
                         motivo = f"obstáculo: {oque or 'algo na frente'}"
                         break
-                else:
-                    await asyncio.sleep(0.3)
         finally:
             self.robo.parar()
+        if motivo.startswith("preso"):
+            self._log("andar", 0, "preso", t0)
+            return "não saí do lugar: estou preso, as rodas patinam (soleira, tapete ou encostado em algo)"
         seg = time.perf_counter() - t0
         cm = round(seg * self.cfg["robo"]["velocidade_cm_s"])
         self.historico.append({"tipo": "frente", "valor": cm})

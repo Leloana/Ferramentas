@@ -30,7 +30,10 @@ function conectar() {
   const proto = location.protocol === "https:" ? "wss" : "ws";
   ws = new WebSocket(`${proto}://${location.host}/ws`);
   ws.binaryType = "arraybuffer";
-  ws.onopen = () => { $("conexao").textContent = "conectado"; ws.send(JSON.stringify({ type: "hello" })); };
+  ws.onopen = () => {
+    $("conexao").textContent = "conectado"; ws.send(JSON.stringify({ type: "hello" }));
+    if (cameras.length) enviarTexto({ type: "cameras", lista: cameras.map((c) => c.nome), atual: cameraAtual });
+  };
   ws.onclose = () => {
     $("conexao").textContent = "desconectado";
     setEstado("vermelho", "Sem conexão com o PC");
@@ -47,6 +50,8 @@ function conectar() {
     else if (m.type === "log") $("sub").textContent = m.texto;
     else if (m.type === "foto") enviarFoto();
     else if (m.type === "calar") calar(false);
+    else if (m.type === "recarregar") { sessionStorage.setItem("auto", "1"); location.reload(); }
+    else if (m.type === "camera") abrirCamera(m.indice).catch((e) => enviarTexto({ type: "cameras", erro: String(e) }));
     else if (m.type === "mostrar") mostrar(m.jpeg_b64);
   };
 }
@@ -60,8 +65,49 @@ function enviarBinario(tipo, buf) {
 }
 
 // ---------------------------------------------------------------- câmera
+// O Chrome no Android lista cada câmera traseira (principal, ultra-angular...) como um
+// dispositivo. O PC pode trocar com {"type":"camera","indice":n}; a escolha fica salva.
+let cameras = [], cameraAtual = -1;
+
+async function listarCameras() {
+  const devs = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === "videoinput");
+  cameras = devs.map((d, i) => ({ indice: i, id: d.deviceId, nome: d.label || `câmera ${i}` }));
+  return cameras;
+}
+
+async function abrirCamera(indice, traseira = true) {
+  if (video.srcObject) video.srcObject.getTracks().forEach((t) => t.stop());
+  if (indice === null) {
+    const salvo = localStorage.getItem("camera");
+    indice = salvo !== null ? Number(salvo) : null;
+  }
+  await listarCameras().catch(() => {});
+  let restricao = { facingMode: traseira ? "environment" : "user" };
+  if (indice !== null && cameras[indice]) restricao = { deviceId: { exact: cameras[indice].id } };
+  const stream = await navigator.mediaDevices.getUserMedia({
+    video: { ...restricao, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false,
+  });
+  video.srcObject = stream;
+  try { await video.play(); } catch (e) {}
+  const track = stream.getVideoTracks()[0];
+  // Alguns aparelhos expõem a ultra-angular como zoom < 1 na câmera principal
+  const cap = track.getCapabilities ? track.getCapabilities() : {};
+  if (cap.zoom && cap.zoom.min < 1) {
+    try { await track.applyConstraints({ advanced: [{ zoom: cap.zoom.min }] }); } catch (e) {}
+  }
+  await listarCameras().catch(() => {});  // depois da permissão os nomes aparecem
+  const id = track.getSettings().deviceId;
+  cameraAtual = cameras.findIndex((c) => c.id === id);
+  if (indice !== null) localStorage.setItem("camera", String(indice));
+  enviarTexto({ type: "cameras", lista: cameras.map((c) => c.nome), atual: cameraAtual,
+                zoom: cap.zoom ? [cap.zoom.min, cap.zoom.max] : null });
+}
 async function enviarFoto() {
-  if (!video.videoWidth) return;
+  if (!video.videoWidth || video.paused) {
+    try { await video.play(); } catch (e) {}
+    for (let i = 0; i < 20 && !video.videoWidth; i++) await new Promise((r) => setTimeout(r, 100));
+  }
+  if (!video.videoWidth) { enviarTexto({ type: "erro", texto: "câmera sem imagem" }); return; }
   const c = document.createElement("canvas");
   const escala = Math.min(1, 1280 / video.videoWidth);
   c.width = video.videoWidth * escala; c.height = video.videoHeight * escala;
@@ -203,6 +249,12 @@ document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible" && !wakeLock) manterTelaAcesa();
 });
 
+// Toque em qualquer lugar libera o som se o navegador tiver suspendido o áudio
+document.addEventListener("click", () => { if (audioCtx && audioCtx.state === "suspended") audioCtx.resume(); });
+window.addEventListener("load", () => {
+  if (sessionStorage.getItem("auto") === "1") { sessionStorage.removeItem("auto"); $("iniciar").click(); }
+});
+
 $("iniciar").onclick = async () => {
   if (!navigator.mediaDevices || !window.isSecureContext) {
     setEstado("vermelho", "Precisa de origem segura");
@@ -214,12 +266,11 @@ $("iniciar").onclick = async () => {
     catch (e) { audioCtx = new AudioContext(); }
     // Câmera de trás (a que olha pra frente do robô quando a tela fica virada pra você).
     const traseira = new URLSearchParams(location.search).get("camera") !== "frontal";
-    const stream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: traseira ? "environment" : "user", width: { ideal: 1280 }, height: { ideal: 720 } },
+    const audioStream = await navigator.mediaDevices.getUserMedia({
       audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
     });
-    video.srcObject = stream;
-    await iniciarMic(stream);
+    await abrirCamera(null, traseira);
+    await iniciarMic(audioStream);
     await manterTelaAcesa();
     try { await document.documentElement.requestFullscreen(); } catch (e) {}
     $("iniciar").remove();

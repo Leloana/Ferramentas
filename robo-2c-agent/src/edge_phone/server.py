@@ -50,6 +50,7 @@ class Hub:
         self._foto_futura: asyncio.Future | None = None
         self._lock_envio = asyncio.Lock()
         self.ultimo_estado = {"type": "estado", "cor": "cinza", "texto": "Carregando…"}
+        self.cameras: dict = {}
 
     @property
     def conectado(self) -> bool:
@@ -145,6 +146,32 @@ def criar_app(
             await ao_comando("falar", j)
         return {"ok": True}
 
+    @app.post("/ouvir")
+    async def post_ouvir(request: Request):
+        """Liga/desliga o microfone (só do próprio PC). Corpo: {"ligado": false}"""
+        _so_local(request)
+        await ao_comando("ouvir", await request.json())
+        return {"ok": True}
+
+    @app.post("/camera")
+    async def post_camera(request: Request):
+        """Troca a câmera do celular (só do próprio PC). Corpo: {"indice": n}"""
+        _so_local(request)
+        j = await request.json()
+        await hub._enviar_texto({"type": "camera", "indice": int(j["indice"])})
+        return {"ok": True}
+
+    @app.post("/recarregar")
+    async def post_recarregar(request: Request):
+        """Recarrega a página do celular e reinicia sozinha (só do próprio PC)."""
+        _so_local(request)
+        await hub._enviar_texto({"type": "recarregar"})
+        return {"ok": True}
+
+    @app.get("/cameras")
+    async def get_cameras():
+        return hub.cameras
+
     @app.post("/mover")
     async def post_mover(request: Request):
         """Um macro-passo (só do próprio PC). Corpo: {"acao": "frente|girar|parar|base", "valor": n}"""
@@ -186,6 +213,11 @@ def criar_app(
                     j = json.loads(msg["text"])
                     if j.get("type") == "texto" and j.get("texto", "").strip():
                         asyncio.create_task(ao_texto(j["texto"].strip()))
+                    elif j.get("type") == "erro":
+                        log.warning("Celular: %s", j.get("texto"))
+                    elif j.get("type") == "cameras":
+                        hub.cameras = j
+                        log.info("Câmeras do celular: %s", j)
                     elif j.get("type") in ("interromper", "fala_fim") and ao_controle:
                         asyncio.create_task(ao_controle(j["type"]))
         except WebSocketDisconnect:

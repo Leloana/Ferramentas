@@ -56,6 +56,7 @@ class Robo:
         self._fechar_conversa: asyncio.Task | None = None
         self.tarefa: asyncio.Task | None = None
         self.em_movimento = False
+        self.ouvindo = cfg["voz"].get("ouvir", True)
 
     # --------------------------------------------------------------- arranque
     async def iniciar(self):
@@ -104,8 +105,8 @@ class Robo:
         await self.falador.dizer(texto)
 
     async def ao_falar(self, wav: bytes):
-        if not self.pronto:
-            return
+        if not self.pronto or not self.ouvindo:
+            return  # microfone desligado (POST /ouvir ou voz.ouvir no settings)
         try:
             texto = await asyncio.to_thread(self.stt.transcrever_wav, wav)
         except Exception as e:
@@ -159,7 +160,9 @@ class Robo:
     async def estado_ocioso(self):
         if self.ocupado.locked():
             return
-        if self.em_conversa():
+        if not self.ouvindo:
+            await self.hub.estado("cinza", "Microfone desligado")
+        elif self.em_conversa():
             await self.hub.estado("azul", "Pode falar")
         else:
             await self.hub.estado("azul", f"Diga “{self.cfg['voz']['nome']}”")
@@ -181,6 +184,12 @@ class Robo:
 
     async def ao_comando(self, tipo: str, j: dict):
         """Controle direto pelo PC (POST /falar e /mover), sem passar pelo modelo."""
+        if tipo == "ouvir":
+            self.ouvindo = bool(j.get("ligado"))
+            log.info("microfone %s", "ligado" if self.ouvindo else "desligado")
+            await self.hub.estado("azul" if self.ouvindo else "cinza",
+                                  "Ouvindo" if self.ouvindo else "Microfone desligado")
+            return "ok"
         if tipo == "falar":
             await self.falar(j.get("texto", ""))
             return "ok"

@@ -19,6 +19,16 @@ def main():
     cmd = sys.argv[1]
     if cmd == "falar":
         r = httpx.post(f"{URL}/falar", json={"texto": " ".join(sys.argv[2:])}, timeout=10)
+    elif cmd == "camera":
+        if len(sys.argv) > 2:
+            httpx.post(f"{URL}/camera", json={"indice": int(sys.argv[2])}, timeout=10)
+            import time
+            time.sleep(2)
+        r = httpx.get(f"{URL}/cameras", timeout=10)
+    elif cmd == "recarregar":
+        r = httpx.post(f"{URL}/recarregar", timeout=10)
+    elif cmd == "ouvir":
+        r = httpx.post(f"{URL}/ouvir", json={"ligado": sys.argv[2:] == ["1"]}, timeout=10)
     elif cmd == "foto":
         arq = sys.argv[2] if len(sys.argv) > 2 else "foto.jpg"
         r = httpx.get(f"{URL}/foto", timeout=10)
