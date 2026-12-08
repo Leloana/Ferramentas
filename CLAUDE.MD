@@ -59,6 +59,11 @@ Este repositório (`Ferramentas`) agrupa scripts, automações e ecossistemas in
 * **Descrição:** Catálogo do melhor modelo aberto por área (texto/código, imagem, vídeo, música, TTS, STT) para RTX 4070 12GB + 32GB RAM, escolhido por benchmark, com script de download e lançador do LLM (llama.cpp).
 * **Stack:** PowerShell, llama.cpp, ComfyUI, `hf` CLI.
 * **Documentação:** [`modelos_locais/README.md`](modelos_locais/README.md).
+
+#### 12. 🤖🧹 Robô 2C Agent (`/robo-2c-agent`)
+* **Descrição:** Xiaomi Vacuum-Mop 2C (192.168.15.26, miIO na LAN) + Galaxy S23 como cabeça (página web: câmera, mic com VAD, fala, tela azul/verde/vermelha) + IA local (Whisper large-v3-turbo, `qwen3.5:9b` no Ollama com visão e ferramentas, Piper pt-BR). Missões por voz com rotas gravadas e checagem de obstáculo a cada passo. Rodar: `cd robo-2c-agent; .\venv\Scripts\python.exe run.py` (porta 8040).
+* **Stack:** FastAPI, WebSockets, python-miio, faster-whisper, Ollama, Piper, Vanilla JS.
+* **Documentação:** [`robo-2c-agent/README.md`](robo-2c-agent/README.md).
 ---
 
 ### 🔴 Projetos Descontinuados / Arquivados (Mantidos para Referência)
