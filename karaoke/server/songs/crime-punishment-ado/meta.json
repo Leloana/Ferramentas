@@ -1,0 +1,269 @@
+{
+    "meta": {
+        "title": "Crime & Punishment",
+        "artist": "Ado",
+        "language": "ja",
+        "slug": "crime-punishment-ado"
+    },
+    "audio": {
+        "youtube_vocal_url": "https://www.youtube.com/watch?v=x1UsJ2Znjk0",
+        "youtube_backing_url": ""
+    },
+    "lyrics": {
+        "plain_lyrics": "頬を刺す朝の山手通り\r\n煙草の空き箱を捨てる\r\n今日もまた足の踏み場は無い\r\n小部屋が孤独を甘やかす\r\n\r\n「不穏な悲鳴を愛さないで\r\n未来等 見ないで\r\n確信出来る 現在だけ 重ねて\r\nあたしの名前をちゃんと呼んで\r\n身体を触って 必要なのは 是だけ 認めて」\r\n\r\n愛している 独り泣き喚いて\r\n夜道を弄れど虚しい\r\n改札の安蛍光燈は\r\n貴方の影すら落さない\r\n\r\n歪んだ無常の遠き日も\r\nセヴンスターの香り\r\n味わう如く季節を呼び起こす\r\nあたしが望んだこと自体\r\n矛盾を優に超えて\r\n一番愛しいあなたの声迄\r\n掠れさせて居たのだろう\r\n\r\n静寂を破るドイツ車とパトカー\r\nサイレン 爆音 現実界 或る浮遊\r\n\r\n「不穏な悲鳴を愛さないで\r\n未来等 見ないで\r\n確信出来る 現在だけ 重ねて\r\nあたしの名前をちゃんと呼んで\r\n身体を触って 必要なのは 是だけ 認めて」\r\n\r\n「不穏な悲鳴を愛さないで\r\n確信出来る 現在だけ 重ねて\r\nあたしの名前をちゃんと呼んで\r\n身体を触って 必要なのは 是だけ 認めて」\r\n\r\n頬を刺す朝の山手通り\r\n煙草の空き箱を捨てる\r\n今日もまた足の踏み場は無い\r\n小部屋が孤独を甘やかす\r\n\r\nタンタラン タンタラン\r\nスタンタラン"
+    },
+    "album": {
+        "name": null,
+        "year": null,
+        "track": null,
+        "kind": "unknown",
+        "source": "itunes"
+    },
+    "loudness": {
+        "lufs_before": -13.41,
+        "gain_db": -2.59
+    },
+    "alignment_quality": {
+        "score": 82.8,
+        "flags": [
+            "1% das palavras no silêncio da voz",
+            "versos com mais de 12 s (2)",
+            "versos com palavras espalhadas por igual (5)",
+            "versos fora do tempo do canto (3)"
+        ],
+        "lines": [
+            {
+                "idx": 0,
+                "confidence": null,
+                "flags": [
+                    "espalhadas por igual"
+                ]
+            },
+            {
+                "idx": 1,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 2,
+                "confidence": null,
+                "flags": [
+                    "deslocado"
+                ],
+                "stem_offset": 1.36
+            },
+            {
+                "idx": 3,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 4,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 5,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 6,
+                "confidence": null,
+                "flags": [
+                    "espalhadas por igual"
+                ]
+            },
+            {
+                "idx": 7,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 8,
+                "confidence": null,
+                "flags": [
+                    "deslocado",
+                    "espalhadas por igual",
+                    "longo"
+                ],
+                "stem_offset": -2.13
+            },
+            {
+                "idx": 9,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 10,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 11,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 12,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 13,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 14,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 15,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 16,
+                "confidence": null,
+                "flags": [],
+                "stem_offset": 0.44
+            },
+            {
+                "idx": 17,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 18,
+                "confidence": null,
+                "flags": [],
+                "stem_offset": 0.57
+            },
+            {
+                "idx": 19,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 20,
+                "confidence": null,
+                "flags": [
+                    "espalhadas por igual"
+                ]
+            },
+            {
+                "idx": 21,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 22,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 23,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 24,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 25,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 26,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 27,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 28,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 29,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 30,
+                "confidence": null,
+                "flags": [
+                    "espalhadas por igual",
+                    "longo",
+                    "no silêncio"
+                ]
+            },
+            {
+                "idx": 31,
+                "confidence": null,
+                "flags": [],
+                "stem_offset": 0.28
+            },
+            {
+                "idx": 32,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 33,
+                "confidence": null,
+                "flags": [
+                    "deslocado"
+                ],
+                "stem_offset": 0.81
+            },
+            {
+                "idx": 34,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 35,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 36,
+                "confidence": null,
+                "flags": []
+            }
+        ],
+        "metrics": {
+            "words": 134,
+            "lines": 37,
+            "stacked": 0,
+            "short": 0,
+            "past_end": 0,
+            "silence": 1,
+            "long_verses": 2,
+            "overlaps": 0,
+            "uniform_lines": 5,
+            "stem_checked_lines": 6,
+            "displaced_lines": 3
+        },
+        "severe_lines": [
+            0,
+            2,
+            6,
+            8,
+            20,
+            30,
+            33
+        ]
+    },
+    "needs_review": true
+}

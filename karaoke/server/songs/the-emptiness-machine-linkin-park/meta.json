@@ -1,0 +1,334 @@
+{
+    "meta": {
+        "title": "The Emptiness Machine",
+        "artist": "Linkin Park",
+        "language": "en",
+        "slug": "the-emptiness-machine-linkin-park"
+    },
+    "audio": {
+        "youtube_vocal_url": "https://www.youtube.com/watch?v=SRXH9AbT280",
+        "youtube_backing_url": ""
+    },
+    "lyrics": {
+        "plain_lyrics": "Your blades are sharpened with precision\r\nFlashing your favorite point of view\r\nI know you’re waiting in the distance\r\nJust like you always do\r\nJust like you always do\r\nAlready pulling me in\r\nAlready under my skin\r\nAnd I know exactly how this ends, I\r\nLet you cut me open\r\nJust to watch me bleed\r\nGave up who I am for who you wanted me to be\r\nDon’t know why I’m hoping\r\nFor what I won't receive\r\nFalling for the promise of\r\nThe emptiness machine\r\nThe emptiness machine\r\n\r\nGoing around like a revolver\r\nIt’s been decided how we lose\r\n'Cause there’s a fire under the altar\r\nI keep on lying to\r\nI keep on lying to\r\nAlready pulling me in\r\nAlready under my skin\r\nAnd I know exactly how this ends, I\r\nLet you cut me open\r\nJust to watch me bleed\r\nGave up who I am for who you wanted me to be\r\nDon’t know why I’m hoping\r\nFor what I won't receive\r\nFalling for the promise of\r\nThe emptiness machine\r\n\r\nI only wanted to be part of something\r\nI only wanted to be part of, part of\r\nI only wanted to be part of something\r\nI only wanted to be part of, part of\r\nI only wanted to be part of something\r\nI only wanted to be part\r\nI let you cut me open\r\nJust to watch me bleed\r\nGave up who I am for who you wanted me to be\r\nDon’t know why I’m hoping\r\nSo fucking naive\r\nFalling for the promise of\r\nThe emptiness machine\r\nThe emptiness machine\r\n(I only wanted to be part of something)\r\nThe emptiness machine\r\n(I only wanted to be part of)\r\nThe emptiness machine"
+    },
+    "album": {
+        "name": "From Zero",
+        "year": 2024,
+        "track": 2,
+        "kind": "album",
+        "source": "itunes"
+    },
+    "loudness": {
+        "lufs_before": -13.04,
+        "gain_db": -2.96
+    },
+    "alignment_quality": {
+        "score": 97.1,
+        "flags": [
+            "palavras empilhadas (3)",
+            "palavras com menos de 80 ms (2)",
+            "palavras depois do fim do verso (1)",
+            "versos fora do tempo do canto (1)"
+        ],
+        "lines": [
+            {
+                "idx": 0,
+                "confidence": null,
+                "flags": [],
+                "stem_offset": -0.14
+            },
+            {
+                "idx": 1,
+                "confidence": null,
+                "flags": [],
+                "stem_offset": -0.02
+            },
+            {
+                "idx": 2,
+                "confidence": null,
+                "flags": [],
+                "stem_offset": -0.05
+            },
+            {
+                "idx": 3,
+                "confidence": null,
+                "flags": [],
+                "stem_offset": -0.04
+            },
+            {
+                "idx": 4,
+                "confidence": null,
+                "flags": [
+                    "deslocado"
+                ],
+                "stem_offset": -2.59
+            },
+            {
+                "idx": 5,
+                "confidence": null,
+                "flags": [],
+                "stem_offset": -0.19
+            },
+            {
+                "idx": 6,
+                "confidence": null,
+                "flags": [],
+                "stem_offset": -0.05
+            },
+            {
+                "idx": 7,
+                "confidence": null,
+                "flags": [],
+                "stem_offset": -0.04
+            },
+            {
+                "idx": 8,
+                "confidence": null,
+                "flags": [],
+                "stem_offset": -0.01
+            },
+            {
+                "idx": 9,
+                "confidence": null,
+                "flags": [],
+                "stem_offset": -0.04
+            },
+            {
+                "idx": 10,
+                "confidence": null,
+                "flags": [],
+                "stem_offset": -0.01
+            },
+            {
+                "idx": 11,
+                "confidence": null,
+                "flags": [],
+                "stem_offset": -0.02
+            },
+            {
+                "idx": 12,
+                "confidence": null,
+                "flags": [],
+                "stem_offset": -0.02
+            },
+            {
+                "idx": 13,
+                "confidence": null,
+                "flags": [],
+                "stem_offset": -0.07
+            },
+            {
+                "idx": 14,
+                "confidence": null,
+                "flags": [],
+                "stem_offset": -0.03
+            },
+            {
+                "idx": 15,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 16,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 17,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 18,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 19,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 20,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 21,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 22,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 23,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 24,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 25,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 26,
+                "confidence": null,
+                "flags": [
+                    "palavras curtas"
+                ]
+            },
+            {
+                "idx": 27,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 28,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 29,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 30,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 31,
+                "confidence": null,
+                "flags": [],
+                "stem_offset": -0.02
+            },
+            {
+                "idx": 32,
+                "confidence": null,
+                "flags": [],
+                "stem_offset": -0.06
+            },
+            {
+                "idx": 33,
+                "confidence": null,
+                "flags": [],
+                "stem_offset": -0.06
+            },
+            {
+                "idx": 34,
+                "confidence": null,
+                "flags": [
+                    "empilhadas"
+                ],
+                "stem_offset": -0.15
+            },
+            {
+                "idx": 35,
+                "confidence": null,
+                "flags": [],
+                "stem_offset": -0.03
+            },
+            {
+                "idx": 36,
+                "confidence": null,
+                "flags": [],
+                "stem_offset": -0.44
+            },
+            {
+                "idx": 37,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 38,
+                "confidence": null,
+                "flags": [],
+                "stem_offset": -0.07
+            },
+            {
+                "idx": 39,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 40,
+                "confidence": null,
+                "flags": [],
+                "stem_offset": -0.31
+            },
+            {
+                "idx": 41,
+                "confidence": null,
+                "flags": [],
+                "stem_offset": -0.19
+            },
+            {
+                "idx": 42,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 43,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 44,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 45,
+                "confidence": null,
+                "flags": [
+                    "fora do verso",
+                    "palavras curtas"
+                ],
+                "stem_offset": -0.17
+            },
+            {
+                "idx": 46,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 47,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 48,
+                "confidence": null,
+                "flags": [],
+                "stem_offset": -0.3
+            }
+        ],
+        "metrics": {
+            "words": 283,
+            "lines": 49,
+            "stacked": 3,
+            "short": 2,
+            "past_end": 1,
+            "silence": 0,
+            "long_verses": 0,
+            "overlaps": 0,
+            "uniform_lines": 0,
+            "stem_checked_lines": 26,
+            "displaced_lines": 1
+        },
+        "severe_lines": [
+            4
+        ]
+    },
+    "needs_review": false
+}

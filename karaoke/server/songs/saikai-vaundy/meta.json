@@ -1,0 +1,283 @@
+{
+    "meta": {
+        "title": "Saikai",
+        "artist": "Vaundy",
+        "language": "ja",
+        "slug": "saikai-vaundy"
+    },
+    "audio": {
+        "youtube_vocal_url": "https://www.youtube.com/watch?v=UBL8Z5Qo8eI",
+        "youtube_backing_url": ""
+    },
+    "lyrics": {
+        "plain_lyrics": "One more time\r\nもう少しで起こすよ magic\r\n超 try\r\n光を貸して body\r\n\r\nどうにかしてでも\r\n一つ願い、聞いてくれ\r\nどうこうよりも\r\n一つ想い、悟ってくれ\r\n\r\n宇宙一の悲しみと\r\n霧覚める静けさと\r\n僕の心拍で\r\nもし、もし、もし\r\n\r\nもしもここからまた出会えるのなら\r\nこの先は 一瞬も一寸の隅も\r\n忘れず 全部覚えておこう\r\n目を閉じあうたび まぶたで久しく\r\n君に出会えるから また夏で話そう\r\n\r\nOne more night\r\nもう少しで起こすよ magic\r\n超 high\r\nもうすでに力んでるマジ\r\n\r\nどう見たってもう\r\n無謀のコース蠱毒みたいだね\r\nどうこうよりも\r\n秘匿の情を掘りおこしてくれ\r\n\r\n宇宙一の快感と\r\n咳き込める重圧と\r\n僕の情熱で\r\nもし、もし、もし\r\n\r\n黄泉の果て繋ぐ呪文と航路の\r\n在処など僕が知らなかったら\r\nねぇ、君はそれでも、胸の奥僕の何かの\r\n在処をそれでも、探すだろうか？\r\nねぇ、もしも（もしも、もしも、もしも、もしも）\r\n（もしも、もしも、もしも）\r\n\r\nもしもここからまた出会えるのなら\r\nこれまでの 一瞬も一寸の隅も\r\n忘れず全部覚えておこう\r\n目を閉じあうたび まぶたで久しく\r\n君に出会えるから また夏で話そう yeah"
+    },
+    "album": {
+        "name": null,
+        "year": null,
+        "track": null,
+        "kind": "single",
+        "source": "itunes"
+    },
+    "loudness": {
+        "lufs_before": -12.61,
+        "gain_db": -3.39
+    },
+    "alignment_quality": {
+        "score": 89.8,
+        "flags": [
+            "palavras empilhadas (3)",
+            "versos com mais de 12 s (1)",
+            "versos com palavras espalhadas por igual (1)",
+            "versos fora do tempo do canto (3)"
+        ],
+        "lines": [
+            {
+                "idx": 0,
+                "confidence": null,
+                "flags": [
+                    "empilhadas",
+                    "grudadas"
+                ],
+                "stem_offset": 0.11
+            },
+            {
+                "idx": 1,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 2,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 3,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 4,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 5,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 6,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 7,
+                "confidence": null,
+                "flags": [
+                    "deslocado"
+                ],
+                "stem_offset": 1.42
+            },
+            {
+                "idx": 8,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 9,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 10,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 11,
+                "confidence": null,
+                "flags": [
+                    "deslocado"
+                ],
+                "stem_offset": 1.23
+            },
+            {
+                "idx": 12,
+                "confidence": null,
+                "flags": [],
+                "stem_offset": 0.29
+            },
+            {
+                "idx": 13,
+                "confidence": null,
+                "flags": [],
+                "stem_offset": 0.28
+            },
+            {
+                "idx": 14,
+                "confidence": null,
+                "flags": [],
+                "stem_offset": 0.38
+            },
+            {
+                "idx": 15,
+                "confidence": null,
+                "flags": [],
+                "stem_offset": 0.43
+            },
+            {
+                "idx": 16,
+                "confidence": null,
+                "flags": [
+                    "deslocado"
+                ],
+                "stem_offset": 1.06
+            },
+            {
+                "idx": 17,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 18,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 19,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 20,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 21,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 22,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 23,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 24,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 25,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 26,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 27,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 28,
+                "confidence": null,
+                "flags": [],
+                "stem_offset": -0.17
+            },
+            {
+                "idx": 29,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 30,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 31,
+                "confidence": null,
+                "flags": [],
+                "stem_offset": 0.32
+            },
+            {
+                "idx": 32,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 33,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 34,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 35,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 36,
+                "confidence": null,
+                "flags": [],
+                "stem_offset": 0.31
+            },
+            {
+                "idx": 37,
+                "confidence": null,
+                "flags": [],
+                "stem_offset": 0.41
+            },
+            {
+                "idx": 38,
+                "confidence": null,
+                "flags": [],
+                "stem_offset": 0.3
+            },
+            {
+                "idx": 39,
+                "confidence": null,
+                "flags": [
+                    "espalhadas por igual",
+                    "longo"
+                ]
+            }
+        ],
+        "metrics": {
+            "words": 144,
+            "lines": 40,
+            "stacked": 3,
+            "short": 0,
+            "past_end": 0,
+            "silence": 0,
+            "long_verses": 1,
+            "overlaps": 0,
+            "uniform_lines": 1,
+            "stem_checked_lines": 13,
+            "displaced_lines": 3
+        },
+        "severe_lines": [
+            0,
+            7,
+            11,
+            16,
+            39
+        ]
+    },
+    "needs_review": true
+}

@@ -1,0 +1,297 @@
+{
+    "meta": {
+        "title": "Creep (Remastered)",
+        "artist": "Radiohead",
+        "language": "en",
+        "slug": "creep-remastered-radiohead"
+    },
+    "audio": {
+        "youtube_vocal_url": "https://www.youtube.com/watch?v=fAuT8_dboWo",
+        "youtube_backing_url": ""
+    },
+    "lyrics": {
+        "plain_lyrics": "When you were here before\r\nCouldn't look you in the eye\r\nYou're just like an angel\r\nYour skin makes me cry\r\nYou float like a feather\r\nIn a beautiful world\r\nAnd I wish I was special\r\nYou're so ****ing special\r\nBut I'm a creep, I'm a weirdo.\r\nWhat the hell am I doing here?\r\nI don't belong here.\r\nI don't care if it hurts\r\nI wanna have control\r\nI want a perfect body\r\nI want a perfect soul\r\nI want you to notice\r\nWhen I'm not around\r\nYou're so ****ing special\r\nI wish I was special\r\nBut I'm a creep, I'm a weirdo.\r\nWhat the hell am I doing here?\r\nI don't belong here.\r\nShe's running out again\r\nShe's running out\r\nShe run, run, run, run! Run!\r\nWhatever makes you happy\r\nWhatever you want\r\nYou're so ****ing special\r\nI wish I was special\r\nBut I'm a creep, I'm a weirdo,\r\nWhat the hell am I doing here?\r\nI don't belong here.\r\nI don't belong here."
+    },
+    "album": {
+        "name": "Pablo Honey",
+        "year": 1992,
+        "track": 2,
+        "kind": "album",
+        "source": "itunes"
+    },
+    "loudness": {
+        "lufs_before": -14.82,
+        "gain_db": -1.18
+    },
+    "alignment_quality": {
+        "score": 44.9,
+        "flags": [
+            "confiança baixa em 65% das palavras",
+            "versos com mais de 12 s (1)"
+        ],
+        "lines": [
+            {
+                "idx": 0,
+                "confidence": 0.268,
+                "flags": [
+                    "confiança baixa"
+                ],
+                "stem_offset": -0.05
+            },
+            {
+                "idx": 1,
+                "confidence": 0.2,
+                "flags": [
+                    "confiança baixa"
+                ],
+                "stem_offset": -0.12
+            },
+            {
+                "idx": 2,
+                "confidence": 0.392,
+                "flags": [],
+                "stem_offset": -0.08
+            },
+            {
+                "idx": 3,
+                "confidence": 0.442,
+                "flags": [],
+                "stem_offset": -0.12
+            },
+            {
+                "idx": 4,
+                "confidence": 0.433,
+                "flags": [],
+                "stem_offset": -0.09
+            },
+            {
+                "idx": 5,
+                "confidence": 0.449,
+                "flags": [],
+                "stem_offset": -0.35
+            },
+            {
+                "idx": 6,
+                "confidence": 0.255,
+                "flags": [
+                    "confiança baixa"
+                ],
+                "stem_offset": -0.11
+            },
+            {
+                "idx": 7,
+                "confidence": 0.288,
+                "flags": [
+                    "confiança baixa"
+                ],
+                "stem_offset": -0.38
+            },
+            {
+                "idx": 8,
+                "confidence": 0.177,
+                "flags": [
+                    "confiança baixa"
+                ],
+                "stem_offset": -0.02
+            },
+            {
+                "idx": 9,
+                "confidence": 0.281,
+                "flags": [
+                    "confiança baixa"
+                ],
+                "stem_offset": -0.07
+            },
+            {
+                "idx": 10,
+                "confidence": 0.208,
+                "flags": [
+                    "confiança baixa"
+                ],
+                "stem_offset": -0.09
+            },
+            {
+                "idx": 11,
+                "confidence": 0.205,
+                "flags": [
+                    "confiança baixa"
+                ],
+                "stem_offset": -0.03
+            },
+            {
+                "idx": 12,
+                "confidence": 0.314,
+                "flags": [
+                    "confiança baixa"
+                ],
+                "stem_offset": -0.07
+            },
+            {
+                "idx": 13,
+                "confidence": 0.278,
+                "flags": [
+                    "confiança baixa"
+                ],
+                "stem_offset": -0.05
+            },
+            {
+                "idx": 14,
+                "confidence": 0.54,
+                "flags": [],
+                "stem_offset": -0.06
+            },
+            {
+                "idx": 15,
+                "confidence": 0.201,
+                "flags": [
+                    "confiança baixa"
+                ],
+                "stem_offset": -0.14
+            },
+            {
+                "idx": 16,
+                "confidence": 0.313,
+                "flags": [
+                    "confiança baixa"
+                ],
+                "stem_offset": -0.08
+            },
+            {
+                "idx": 17,
+                "confidence": 0.221,
+                "flags": [
+                    "confiança baixa"
+                ]
+            },
+            {
+                "idx": 18,
+                "confidence": 0.24,
+                "flags": [
+                    "confiança baixa"
+                ],
+                "stem_offset": -0.11
+            },
+            {
+                "idx": 19,
+                "confidence": 0.194,
+                "flags": [
+                    "confiança baixa"
+                ],
+                "stem_offset": -0.08
+            },
+            {
+                "idx": 20,
+                "confidence": 0.412,
+                "flags": [],
+                "stem_offset": -0.05
+            },
+            {
+                "idx": 21,
+                "confidence": 0.213,
+                "flags": [
+                    "confiança baixa"
+                ],
+                "stem_offset": -0.22
+            },
+            {
+                "idx": 22,
+                "confidence": 0.017,
+                "flags": [
+                    "confiança baixa"
+                ]
+            },
+            {
+                "idx": 23,
+                "confidence": 0.016,
+                "flags": [
+                    "confiança baixa"
+                ]
+            },
+            {
+                "idx": 24,
+                "confidence": 0.006,
+                "flags": [
+                    "confiança baixa"
+                ]
+            },
+            {
+                "idx": 25,
+                "confidence": 0.13,
+                "flags": [
+                    "confiança baixa",
+                    "longo"
+                ]
+            },
+            {
+                "idx": 26,
+                "confidence": 0.572,
+                "flags": []
+            },
+            {
+                "idx": 27,
+                "confidence": 0.287,
+                "flags": [
+                    "confiança baixa"
+                ],
+                "stem_offset": -0.38
+            },
+            {
+                "idx": 28,
+                "confidence": 0.259,
+                "flags": [
+                    "confiança baixa"
+                ],
+                "stem_offset": -0.05
+            },
+            {
+                "idx": 29,
+                "confidence": 0.17,
+                "flags": [
+                    "confiança baixa"
+                ],
+                "stem_offset": -0.1
+            },
+            {
+                "idx": 30,
+                "confidence": 0.299,
+                "flags": [
+                    "confiança baixa"
+                ],
+                "stem_offset": -0.04
+            },
+            {
+                "idx": 31,
+                "confidence": 0.191,
+                "flags": [
+                    "confiança baixa"
+                ],
+                "stem_offset": -0.17
+            },
+            {
+                "idx": 32,
+                "confidence": 0.304,
+                "flags": [
+                    "confiança baixa"
+                ],
+                "stem_offset": -0.08
+            }
+        ],
+        "metrics": {
+            "words": 165,
+            "lines": 33,
+            "low_confidence": 0.655,
+            "median_confidence": 0.256,
+            "stacked": 0,
+            "short": 0,
+            "past_end": 0,
+            "silence": 0,
+            "long_verses": 1,
+            "overlaps": 0,
+            "uniform_lines": 0,
+            "stem_checked_lines": 27,
+            "displaced_lines": 0
+        },
+        "severe_lines": []
+    },
+    "needs_review": true
+}

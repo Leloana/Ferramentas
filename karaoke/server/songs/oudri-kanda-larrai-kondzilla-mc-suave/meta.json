@@ -1,0 +1,150 @@
+{
+    "meta": {
+        "title": "Oudri Kanda Larrai (KondZilla)",
+        "artist": "MC Suave",
+        "language": "pt",
+        "slug": "oudri-kanda-larrai-kondzilla-mc-suave"
+    },
+    "audio": {
+        "youtube_vocal_url": "https://www.youtube.com/watch?v=-xDmYNUPZsE",
+        "youtube_backing_url": ""
+    },
+    "lyrics": {
+        "plain_lyrics": "Vou contar uma história que aconteceu comigo\r\nMais cedo ou mais tarde, pode acontecer contigo\r\nMe chamaram pra uma festa, achei muito bacana\r\nPra minha surpresa, só falavam coisa estranha\r\n\r\nOudri, kanda, larrai\r\nOudri, ou-oudri, oudri, ou-oudri, kanda, larrai (rai, rai, rai, rai, rai, rai)\r\nOudri, kanda, larrai\r\nOudri, ou-oudri, oudri, ou-oudri, kanda, larrai (rai, rai, rai, rai, rai, rai)\r\n\r\nVou contar uma história que aconteceu comigo\r\nMais cedo ou mais tarde, pode acontecer contigo\r\nMe chamaram pra uma festa, achei muito bacana\r\nPra minha surpresa, só falavam coisa estranha\r\n\r\nOudri, kanda, larrai\r\nOudri, ou-oudri, oudri, ou-oudri, kanda, larrai (rai, rai, rai, rai, rai, rai)\r\nOudri, kanda, larrai\r\nOudri, ou-oudri, oudri, ou-oudri, kanda, larrai (rai, rai, rai, rai, rai, rai)"
+    },
+    "album": {
+        "name": null,
+        "year": null,
+        "track": null,
+        "kind": "single",
+        "source": "itunes"
+    },
+    "loudness": {
+        "lufs_before": -12.99,
+        "gain_db": -3.01
+    },
+    "alignment_quality": {
+        "score": 75.5,
+        "flags": [
+            "confiança baixa em 32% das palavras",
+            "versos com mais de 12 s (2)"
+        ],
+        "lines": [
+            {
+                "idx": 0,
+                "confidence": 0.925,
+                "flags": [],
+                "stem_offset": -0.24
+            },
+            {
+                "idx": 1,
+                "confidence": 0.806,
+                "flags": [],
+                "stem_offset": -0.09
+            },
+            {
+                "idx": 2,
+                "confidence": 0.923,
+                "flags": [],
+                "stem_offset": -0.12
+            },
+            {
+                "idx": 3,
+                "confidence": 0.959,
+                "flags": [],
+                "stem_offset": -0.16
+            },
+            {
+                "idx": 4,
+                "confidence": 0.75,
+                "flags": []
+            },
+            {
+                "idx": 5,
+                "confidence": 0.413,
+                "flags": []
+            },
+            {
+                "idx": 6,
+                "confidence": 0.124,
+                "flags": [
+                    "confiança baixa"
+                ]
+            },
+            {
+                "idx": 7,
+                "confidence": 0.137,
+                "flags": [
+                    "confiança baixa",
+                    "longo"
+                ]
+            },
+            {
+                "idx": 8,
+                "confidence": 0.961,
+                "flags": [],
+                "stem_offset": -0.24
+            },
+            {
+                "idx": 9,
+                "confidence": 0.827,
+                "flags": [],
+                "stem_offset": -0.08
+            },
+            {
+                "idx": 10,
+                "confidence": 0.933,
+                "flags": [],
+                "stem_offset": -0.1
+            },
+            {
+                "idx": 11,
+                "confidence": 0.971,
+                "flags": [],
+                "stem_offset": -0.1
+            },
+            {
+                "idx": 12,
+                "confidence": 0.713,
+                "flags": []
+            },
+            {
+                "idx": 13,
+                "confidence": 0.294,
+                "flags": [
+                    "confiança baixa"
+                ]
+            },
+            {
+                "idx": 14,
+                "confidence": 0.703,
+                "flags": []
+            },
+            {
+                "idx": 15,
+                "confidence": 0.158,
+                "flags": [
+                    "confiança baixa",
+                    "longo"
+                ]
+            }
+        ],
+        "metrics": {
+            "words": 120,
+            "lines": 16,
+            "low_confidence": 0.325,
+            "median_confidence": 0.722,
+            "stacked": 0,
+            "short": 0,
+            "past_end": 0,
+            "silence": 0,
+            "long_verses": 2,
+            "overlaps": 0,
+            "uniform_lines": 0,
+            "stem_checked_lines": 8,
+            "displaced_lines": 0
+        },
+        "severe_lines": []
+    },
+    "needs_review": false
+}

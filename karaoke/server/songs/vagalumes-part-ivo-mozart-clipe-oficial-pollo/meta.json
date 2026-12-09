@@ -1,0 +1,606 @@
+{
+    "meta": {
+        "title": "Vagalumes (part. Ivo Mozart) - Clipe Oficial",
+        "artist": "Pollo",
+        "language": "pt",
+        "slug": "vagalumes-part-ivo-mozart-clipe-oficial-pollo"
+    },
+    "audio": {
+        "youtube_vocal_url": "https://www.youtube.com/watch?v=kszkoFI84JU",
+        "youtube_backing_url": ""
+    },
+    "lyrics": {
+        "plain_lyrics": "Vou caçar mais de um milhão de\r\nvagalumes por aí\r\nPra te ver sorrir eu posso colorir\r\no céu de outra cor\r\nEu só quero amar você\r\nE quando amanhecer eu quero\r\nacordar\r\nDo seu lado.\r\nVou escrever mais de um milhão\r\nde canções pra você ouvir\r\nQue meu amor é teu, teu sorriso\r\nme faz sorrir\r\nEu vou de marte até a lua, \\\"cê\\\"\r\nsabe já tô na tua\r\nE não cabe tanta saudade essa\r\nverdade nua e crua\r\nEu sei o que eu faço nosso\r\ncaminho eu traço\r\nUm casal fora da lei ocupando o\r\nmesmo espaço\r\nSe eu to contigo não ligo se o sol\r\nnão aparecer\r\nÉ que não faz sentido caminhar\r\nsem dar a mão pra você\r\nTeu sonho impossível vai ser\r\nrealidade\r\nSei que o mundo tá terrível mas\r\nnão vai ser a maldade que\r\nVai me tirar de você, eu faço\r\nvocê ver\r\nPra tu sorrir eu faço o mundo\r\ninteiro saber que eu\r\nVou caçar mais um milhão de\r\nvagalumes por aí\r\nPra te ver sorrir eu posso colorir\r\no céu de outra cor\r\nEu só quero amar você\r\nE quando amanhecer eu quero\r\nacordar\r\nDo seu lado\r\nPra ter o teu sorriso descubro o\r\nparaíso\r\nÉ só ver sua boca que eu perco o\r\njuízo por inteiro\r\nSentimento verdadeiro eu e você\r\nao som de janelle monáe\r\nVem deixa acontecer\r\nMe abraça que o tempo não passa\r\nquando cê tá perto\r\nDá a mão e vem comigo que eu\r\nvejo como eu tô certo\r\nEu digo que te amo cê pede algo\r\nimpossível\r\nLevanta da sua cama, hoje o céu\r\nestá incrível.\r\nVou caçar mais de um milhão de\r\nvagalumes por aí\r\nE pra te ver sorrir eu posso\r\ncolorir o céu de outra cor\r\nEu só quero amar você\r\nE quando amanhecer eu quero\r\nacordar\r\nDo seu lado.\r\nFaço dos teus braços um lugar\r\nmais seguro\r\nProcurei paz em outro abraço, eu\r\nnão achei eu juro\r\nSaio do compasso, passo apuros\r\nque vier\r\nAbro a janela pra que você possa\r\nver\r\nVou caçar mais de um milhão de\r\nvagalumes por aí\r\nPra te ver sorrir eu posso colorir\r\no céu de outra cor\r\nEu só quero amar você\r\nE quando amanhecer eu quero\r\nacordar\r\nDo seu lado."
+    },
+    "album": {
+        "name": "Vim pra Dominar o Mundo",
+        "year": 2012,
+        "track": 13,
+        "kind": "album",
+        "source": "itunes"
+    },
+    "loudness": {
+        "lufs_before": -16.91,
+        "gain_db": 0.91
+    },
+    "alignment_quality": {
+        "score": 72.6,
+        "flags": [
+            "confiança baixa em 28% das palavras",
+            "palavras empilhadas (42)",
+            "palavras com menos de 80 ms (7)",
+            "palavras depois do fim do verso (3)"
+        ],
+        "lines": [
+            {
+                "idx": 0,
+                "confidence": 0.409,
+                "flags": [],
+                "stem_offset": -0.11
+            },
+            {
+                "idx": 1,
+                "confidence": 0.717,
+                "flags": [],
+                "stem_offset": -0.13
+            },
+            {
+                "idx": 2,
+                "confidence": 0.578,
+                "flags": [],
+                "stem_offset": -0.15
+            },
+            {
+                "idx": 3,
+                "confidence": 0.358,
+                "flags": [
+                    "empilhadas",
+                    "grudadas"
+                ],
+                "stem_offset": -0.13
+            },
+            {
+                "idx": 4,
+                "confidence": 0.615,
+                "flags": [],
+                "stem_offset": -0.14
+            },
+            {
+                "idx": 5,
+                "confidence": 0.323,
+                "flags": [
+                    "confiança baixa"
+                ],
+                "stem_offset": -0.12
+            },
+            {
+                "idx": 6,
+                "confidence": 0.228,
+                "flags": [
+                    "confiança baixa"
+                ]
+            },
+            {
+                "idx": 7,
+                "confidence": 0.009,
+                "flags": [
+                    "confiança baixa",
+                    "empilhadas",
+                    "grudadas"
+                ]
+            },
+            {
+                "idx": 8,
+                "confidence": 0.31,
+                "flags": [
+                    "confiança baixa"
+                ],
+                "stem_offset": -0.17
+            },
+            {
+                "idx": 9,
+                "confidence": 0.659,
+                "flags": [
+                    "empilhadas",
+                    "grudadas"
+                ],
+                "stem_offset": -0.13
+            },
+            {
+                "idx": 10,
+                "confidence": 0.696,
+                "flags": [],
+                "stem_offset": -0.11
+            },
+            {
+                "idx": 11,
+                "confidence": 0.406,
+                "flags": [],
+                "stem_offset": -0.06
+            },
+            {
+                "idx": 12,
+                "confidence": 0.472,
+                "flags": [
+                    "empilhadas",
+                    "grudadas",
+                    "palavras curtas"
+                ],
+                "stem_offset": -0.13
+            },
+            {
+                "idx": 13,
+                "confidence": 0.281,
+                "flags": [
+                    "confiança baixa"
+                ],
+                "stem_offset": -0.06
+            },
+            {
+                "idx": 14,
+                "confidence": 0.408,
+                "flags": [
+                    "empilhadas",
+                    "grudadas"
+                ],
+                "stem_offset": -0.22
+            },
+            {
+                "idx": 15,
+                "confidence": 0.405,
+                "flags": [],
+                "stem_offset": -0.08
+            },
+            {
+                "idx": 16,
+                "confidence": 0.556,
+                "flags": [],
+                "stem_offset": -0.04
+            },
+            {
+                "idx": 17,
+                "confidence": 0.41,
+                "flags": [
+                    "empilhadas",
+                    "grudadas"
+                ],
+                "stem_offset": -0.16
+            },
+            {
+                "idx": 18,
+                "confidence": 0.54,
+                "flags": [
+                    "empilhadas",
+                    "fora do verso",
+                    "grudadas",
+                    "palavras curtas"
+                ],
+                "stem_offset": -0.14
+            },
+            {
+                "idx": 19,
+                "confidence": 0.495,
+                "flags": []
+            },
+            {
+                "idx": 20,
+                "confidence": 0.488,
+                "flags": [
+                    "empilhadas",
+                    "grudadas"
+                ],
+                "stem_offset": -0.2
+            },
+            {
+                "idx": 21,
+                "confidence": 0.291,
+                "flags": [
+                    "confiança baixa"
+                ]
+            },
+            {
+                "idx": 22,
+                "confidence": 0.606,
+                "flags": [],
+                "stem_offset": -0.09
+            },
+            {
+                "idx": 23,
+                "confidence": 0.534,
+                "flags": [],
+                "stem_offset": -0.06
+            },
+            {
+                "idx": 24,
+                "confidence": 0.605,
+                "flags": [],
+                "stem_offset": -0.11
+            },
+            {
+                "idx": 25,
+                "confidence": 0.579,
+                "flags": []
+            },
+            {
+                "idx": 26,
+                "confidence": 0.398,
+                "flags": [],
+                "stem_offset": -0.07
+            },
+            {
+                "idx": 27,
+                "confidence": 0.524,
+                "flags": [],
+                "stem_offset": -0.07
+            },
+            {
+                "idx": 28,
+                "confidence": 0.735,
+                "flags": [],
+                "stem_offset": 0.02
+            },
+            {
+                "idx": 29,
+                "confidence": 0.454,
+                "flags": []
+            },
+            {
+                "idx": 30,
+                "confidence": 0.586,
+                "flags": [],
+                "stem_offset": -0.06
+            },
+            {
+                "idx": 31,
+                "confidence": 0.419,
+                "flags": [],
+                "stem_offset": -0.11
+            },
+            {
+                "idx": 32,
+                "confidence": 0.469,
+                "flags": [],
+                "stem_offset": -0.13
+            },
+            {
+                "idx": 33,
+                "confidence": 0.754,
+                "flags": [],
+                "stem_offset": -0.15
+            },
+            {
+                "idx": 34,
+                "confidence": 0.569,
+                "flags": [],
+                "stem_offset": -0.15
+            },
+            {
+                "idx": 35,
+                "confidence": 0.38,
+                "flags": [
+                    "empilhadas",
+                    "grudadas"
+                ],
+                "stem_offset": -0.17
+            },
+            {
+                "idx": 36,
+                "confidence": 0.485,
+                "flags": [],
+                "stem_offset": -0.14
+            },
+            {
+                "idx": 37,
+                "confidence": 0.349,
+                "flags": [
+                    "confiança baixa"
+                ],
+                "stem_offset": -0.14
+            },
+            {
+                "idx": 38,
+                "confidence": 0.399,
+                "flags": []
+            },
+            {
+                "idx": 39,
+                "confidence": 0.185,
+                "flags": [
+                    "confiança baixa"
+                ],
+                "stem_offset": -0.07
+            },
+            {
+                "idx": 40,
+                "confidence": 0.39,
+                "flags": [
+                    "empilhadas",
+                    "fora do verso",
+                    "grudadas",
+                    "palavras curtas"
+                ],
+                "stem_offset": -0.16
+            },
+            {
+                "idx": 41,
+                "confidence": 0.677,
+                "flags": []
+            },
+            {
+                "idx": 42,
+                "confidence": 0.546,
+                "flags": [
+                    "empilhadas",
+                    "fora do verso",
+                    "palavras curtas"
+                ],
+                "stem_offset": -0.13
+            },
+            {
+                "idx": 43,
+                "confidence": 0.58,
+                "flags": [],
+                "stem_offset": -0.16
+            },
+            {
+                "idx": 44,
+                "confidence": 0.79,
+                "flags": [],
+                "stem_offset": -0.14
+            },
+            {
+                "idx": 45,
+                "confidence": 0.444,
+                "flags": [],
+                "stem_offset": -0.05
+            },
+            {
+                "idx": 46,
+                "confidence": 0.329,
+                "flags": [
+                    "confiança baixa"
+                ],
+                "stem_offset": -0.11
+            },
+            {
+                "idx": 47,
+                "confidence": 0.204,
+                "flags": [
+                    "confiança baixa"
+                ],
+                "stem_offset": -0.11
+            },
+            {
+                "idx": 48,
+                "confidence": 0.567,
+                "flags": [],
+                "stem_offset": -0.12
+            },
+            {
+                "idx": 49,
+                "confidence": 0.436,
+                "flags": [],
+                "stem_offset": -0.06
+            },
+            {
+                "idx": 50,
+                "confidence": 0.368,
+                "flags": [],
+                "stem_offset": -0.11
+            },
+            {
+                "idx": 51,
+                "confidence": 0.654,
+                "flags": [],
+                "stem_offset": -0.07
+            },
+            {
+                "idx": 52,
+                "confidence": 0.172,
+                "flags": [
+                    "confiança baixa"
+                ]
+            },
+            {
+                "idx": 53,
+                "confidence": 0.497,
+                "flags": [],
+                "stem_offset": -0.06
+            },
+            {
+                "idx": 54,
+                "confidence": 0.483,
+                "flags": []
+            },
+            {
+                "idx": 55,
+                "confidence": 0.507,
+                "flags": [
+                    "palavras curtas"
+                ],
+                "stem_offset": -0.12
+            },
+            {
+                "idx": 56,
+                "confidence": 0.68,
+                "flags": [],
+                "stem_offset": -0.07
+            },
+            {
+                "idx": 57,
+                "confidence": 0.409,
+                "flags": [],
+                "stem_offset": -0.14
+            },
+            {
+                "idx": 58,
+                "confidence": 0.469,
+                "flags": [],
+                "stem_offset": -0.12
+            },
+            {
+                "idx": 59,
+                "confidence": 0.591,
+                "flags": [],
+                "stem_offset": -0.14
+            },
+            {
+                "idx": 60,
+                "confidence": 0.358,
+                "flags": [],
+                "stem_offset": -0.14
+            },
+            {
+                "idx": 61,
+                "confidence": 0.328,
+                "flags": [
+                    "confiança baixa"
+                ]
+            },
+            {
+                "idx": 62,
+                "confidence": 0.321,
+                "flags": [
+                    "confiança baixa"
+                ],
+                "stem_offset": -0.09
+            },
+            {
+                "idx": 63,
+                "confidence": 0.557,
+                "flags": [],
+                "stem_offset": -0.06
+            },
+            {
+                "idx": 64,
+                "confidence": 0.428,
+                "flags": []
+            },
+            {
+                "idx": 65,
+                "confidence": 0.656,
+                "flags": [
+                    "palavras curtas"
+                ],
+                "stem_offset": -0.07
+            },
+            {
+                "idx": 66,
+                "confidence": 0.587,
+                "flags": [
+                    "empilhadas",
+                    "grudadas"
+                ],
+                "stem_offset": -0.27
+            },
+            {
+                "idx": 67,
+                "confidence": 0.589,
+                "flags": [],
+                "stem_offset": -0.05
+            },
+            {
+                "idx": 68,
+                "confidence": 0.117,
+                "flags": [
+                    "confiança baixa"
+                ]
+            },
+            {
+                "idx": 69,
+                "confidence": 0.45,
+                "flags": [],
+                "stem_offset": -0.09
+            },
+            {
+                "idx": 70,
+                "confidence": 0.206,
+                "flags": [
+                    "confiança baixa"
+                ]
+            },
+            {
+                "idx": 71,
+                "confidence": 0.529,
+                "flags": [
+                    "palavras curtas"
+                ],
+                "stem_offset": -0.09
+            },
+            {
+                "idx": 72,
+                "confidence": 0.761,
+                "flags": [],
+                "stem_offset": -0.07
+            },
+            {
+                "idx": 73,
+                "confidence": 0.571,
+                "flags": [],
+                "stem_offset": -0.14
+            },
+            {
+                "idx": 74,
+                "confidence": 0.559,
+                "flags": [
+                    "empilhadas",
+                    "grudadas"
+                ],
+                "stem_offset": -0.15
+            },
+            {
+                "idx": 75,
+                "confidence": 0.609,
+                "flags": [],
+                "stem_offset": -0.14
+            },
+            {
+                "idx": 76,
+                "confidence": 0.391,
+                "flags": [],
+                "stem_offset": -0.14
+            },
+            {
+                "idx": 77,
+                "confidence": 0.456,
+                "flags": []
+            },
+            {
+                "idx": 78,
+                "confidence": 0.51,
+                "flags": [],
+                "stem_offset": -0.07
+            }
+        ],
+        "metrics": {
+            "words": 377,
+            "lines": 79,
+            "low_confidence": 0.284,
+            "median_confidence": 0.493,
+            "stacked": 42,
+            "short": 7,
+            "past_end": 3,
+            "silence": 0,
+            "long_verses": 0,
+            "overlaps": 0,
+            "uniform_lines": 0,
+            "stem_checked_lines": 64,
+            "displaced_lines": 0
+        },
+        "severe_lines": [
+            3,
+            7,
+            9,
+            12,
+            14,
+            17,
+            18,
+            20,
+            35,
+            40,
+            66,
+            74
+        ]
+    },
+    "needs_review": true
+}

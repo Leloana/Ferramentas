@@ -1,0 +1,201 @@
+{
+    "meta": {
+        "title": "Fuyu no Hanashi",
+        "artist": "GIVEN",
+        "language": "ja",
+        "slug": "fuyu-no-hanashi-given"
+    },
+    "audio": {
+        "youtube_vocal_url": "https://www.youtube.com/watch?v=Mhl9FaxiQ_E",
+        "youtube_backing_url": ""
+    },
+    "lyrics": {
+        "plain_lyrics": "まだ溶けきれずに残った\r\n日陰の雪みたいな\r\n想いを抱いて生きてる\r\n\r\nねぇ\r\n僕はこの恋を\r\nどんな言葉でとじたらいいの\r\n\r\nあなたのすべてが\r\n明日を失くして\r\n永遠の中を紡程っているよ\r\nさよならできずに\r\n立ち止まったままの僕と一緒に\r\n\r\nまだ解けない魔法のような\r\nそれとも呪いのような\r\n重い荷物を抱えてる\r\n\r\nねぇ\r\nぼくはこの街で\r\nどんな明日を探せばいいの\r\n\r\n冷たい涙が空で凍てついて\r\nやさしい振りして舞い落ちる頃に\r\n離れた誰かと誰かがいたこと\r\nただそれだけのはなし\r\nあなたのすべてが\r\nかたちを失くしても\r\n永遠に僕の中で生きてくよ\r\nさよならできずに\r\n歩き出す僕と\r\nずっと一緒に"
+    },
+    "album": {
+        "name": null,
+        "year": null,
+        "track": null,
+        "kind": "unknown",
+        "source": "itunes"
+    },
+    "loudness": {
+        "lufs_before": -11.27,
+        "gain_db": -4.73
+    },
+    "alignment_quality": {
+        "score": 94.1,
+        "flags": [
+            "versos fora do tempo do canto (2)"
+        ],
+        "lines": [
+            {
+                "idx": 0,
+                "confidence": null,
+                "flags": [
+                    "deslocado"
+                ],
+                "stem_offset": 1.06
+            },
+            {
+                "idx": 1,
+                "confidence": null,
+                "flags": [],
+                "stem_offset": 0.28
+            },
+            {
+                "idx": 2,
+                "confidence": null,
+                "flags": [],
+                "stem_offset": 0.3
+            },
+            {
+                "idx": 3,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 4,
+                "confidence": null,
+                "flags": [],
+                "stem_offset": 0.27
+            },
+            {
+                "idx": 5,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 6,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 7,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 8,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 9,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 10,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 11,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 12,
+                "confidence": null,
+                "flags": [],
+                "stem_offset": 0.21
+            },
+            {
+                "idx": 13,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 14,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 15,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 16,
+                "confidence": null,
+                "flags": [],
+                "stem_offset": 0.28
+            },
+            {
+                "idx": 17,
+                "confidence": null,
+                "flags": [],
+                "stem_offset": 0.29
+            },
+            {
+                "idx": 18,
+                "confidence": null,
+                "flags": [],
+                "stem_offset": 0.24
+            },
+            {
+                "idx": 19,
+                "confidence": null,
+                "flags": [],
+                "stem_offset": 0.34
+            },
+            {
+                "idx": 20,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 21,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 22,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 23,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 24,
+                "confidence": null,
+                "flags": []
+            },
+            {
+                "idx": 25,
+                "confidence": null,
+                "flags": [
+                    "deslocado"
+                ],
+                "stem_offset": 0.91
+            },
+            {
+                "idx": 26,
+                "confidence": null,
+                "flags": []
+            }
+        ],
+        "metrics": {
+            "words": 82,
+            "lines": 27,
+            "stacked": 0,
+            "short": 0,
+            "past_end": 0,
+            "silence": 0,
+            "long_verses": 0,
+            "overlaps": 0,
+            "uniform_lines": 0,
+            "stem_checked_lines": 10,
+            "displaced_lines": 2
+        },
+        "severe_lines": [
+            0,
+            25
+        ]
+    },
+    "needs_review": false
+}
