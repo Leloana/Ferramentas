@@ -91,6 +91,13 @@ celular corta a frase e manda. Tem também um campo pra digitar comandos.
 
 **5. Missão:** fale *"vai na cozinha e tira foto do pote de ração pra ver se tem ração"*.
 
+## Dois modos: IA local ou agente no terminal
+
+- **Local** (padrão): `.env\Scripts\python.exe run.py` — o qwen no Ollama ouve "Alfred ...", decide e fala.
+- **Terminal**: `.env\Scripts\python.exe run.py --modo terminal` — Claude Code, agy ou codex pilotam
+  por `scripts\pilotar.py` (foto, andar, girar, falar, ouvir-fila). Não carrega o qwen (GPU livre) e
+  desliga a checagem automática de obstáculo (o agente olha as fotos). Guia pro agente: [AGENTE.md](AGENTE.md).
+
 ## Outros comandos
 
 ```powershell

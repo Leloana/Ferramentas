@@ -16,6 +16,8 @@ import time
 import unicodedata
 from difflib import SequenceMatcher
 
+from fastapi import HTTPException, Request
+
 from src import config
 from src.ai.falador import Falador
 from src.ai.stt import Transcritor
@@ -35,8 +37,12 @@ def normalizar(t: str) -> str:
 
 
 class Robo:
-    def __init__(self, cfg: dict):
+    def __init__(self, cfg: dict, modo: str = "local"):
+        # modo "local": o qwen no Ollama decide e fala. modo "terminal": quem decide é um agente
+        # de fora (Claude Code, agy, codex...) pelo scripts/pilotar.py; as falas vão pra uma fila.
+        self.modo = modo
         self.cfg = cfg
+        self.fila: asyncio.Queue[dict] = asyncio.Queue()
         self.hub = Hub()
         self.stt = Transcritor(cfg["stt"])
         self.tts = Sintetizador(cfg["tts"])
@@ -68,10 +74,12 @@ class Robo:
             log.warning("Robô indisponível (voz e câmera funcionam mesmo assim): %s", e)
         await asyncio.to_thread(self.stt.carregar)
         await asyncio.to_thread(self.tts.carregar)
-        try:
-            await self.cerebro.aquecer()
-        except Exception as e:
-            log.error("Ollama não respondeu (%s). Está rodando? Modelo %s baixado?", e, self.cfg["llm"]["modelo"])
+        if self.modo == "local" or self.cfg["navegacao"]["checar_obstaculo"]:
+            try:
+                await self.cerebro.aquecer()
+            except Exception as e:
+                log.error("Ollama não respondeu (%s). Está rodando? Modelo %s baixado?", e,
+                          self.cfg["llm"]["modelo"])
         self.falador.iniciar()
         self.pronto = True
         await self.estado_ocioso()
@@ -93,6 +101,10 @@ class Robo:
     def status(self) -> dict:
         return {
             "pronto": self.pronto,
+            "modo": self.modo,
+            "ouvindo": self.ouvindo,
+            "checar_obstaculo": self.cfg["navegacao"]["checar_obstaculo"],
+            "falas_na_fila": self.fila.qsize(),
             "celular": self.hub.conectado,
             "robo": {"conectado": self.robo.conectado, "modelo": self.robo.modelo,
                      "protocolo": self.robo.protocolo, "erro": self.robo_erro, "ip": self.robo.ip},
@@ -167,6 +179,8 @@ class Robo:
             return
         if not self.ouvindo:
             await self.hub.estado("cinza", "Microfone desligado")
+        elif self.modo == "terminal":
+            await self.hub.estado("azul", "Agente no terminal ouvindo")
         elif self.em_conversa():
             await self.hub.estado("azul", "Pode falar")
         else:
@@ -206,6 +220,11 @@ class Robo:
         if acao == "base":
             await asyncio.to_thread(self.robo.voltar_base)
             return "voltando pra base"
+        if acao == "bateria":
+            return f"bateria {await asyncio.to_thread(self.robo.bateria)}%"
+        if acao == "apitar":
+            await asyncio.to_thread(self.robo.apitar)
+            return "ok"
         self.nav.cancelado.clear()
         self.em_movimento = True
         try:
@@ -214,6 +233,18 @@ class Robo:
             return await self.nav.passo(acao, valor, checar=False)
         finally:
             self.em_movimento = False
+
+    async def pegar_falas(self, espera: float) -> list[dict]:
+        """Falas que chegaram pro agente do terminal; espera até `espera` s pela primeira."""
+        itens = []
+        try:
+            itens.append(await asyncio.wait_for(self.fila.get(), timeout=espera) if espera > 0
+                         else self.fila.get_nowait())
+        except (asyncio.TimeoutError, asyncio.QueueEmpty):
+            return []
+        while not self.fila.empty():
+            itens.append(self.fila.get_nowait())
+        return itens
 
     async def ao_texto(self, texto: str):
         texto = texto.strip()
@@ -240,6 +271,11 @@ class Robo:
             return
 
         chamou, frase = self.tirar_nome(texto)
+        if self.modo == "terminal":
+            # Sem palavra de ativação: o agente no terminal decide o que é com ele.
+            await self.fila.put({"hora": time.strftime("%H:%M:%S"), "texto": texto, "chamou": chamou})
+            await self.hub.log(f"(pro terminal) {texto}")
+            return
         if not chamou and not self.em_conversa():
             await self.hub.log(f"(sem “{self.cfg['voz']['nome']}”) {texto}")
             return
@@ -343,14 +379,30 @@ def main():
     ap = argparse.ArgumentParser(description="robo-2c-agent")
     ap.add_argument("--https", action="store_true", help="serve com certificado autoassinado")
     ap.add_argument("--porta", type=int)
+    ap.add_argument("--modo", choices=["local", "terminal"],
+                    help="local: IA local decide (padrão). terminal: um agente de fora pilota via scripts/pilotar.py")
+    ap.add_argument("--checar", choices=["sim", "nao"],
+                    help="checagem de obstáculo com o modelo local ao andar (padrão: sim no local, não no terminal)")
     a = ap.parse_args()
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s",
                         handlers=[logging.StreamHandler(),
                                   logging.FileHandler(config.DIR_LOGS / "robo.log", encoding="utf-8")])
     cfg = config.carregar()
-    robo = Robo(cfg)
+    modo = a.modo or cfg.get("modo", "local")
+    if a.checar:
+        cfg["navegacao"]["checar_obstaculo"] = a.checar == "sim"
+    elif modo == "terminal":
+        cfg["navegacao"]["checar_obstaculo"] = False  # o agente de fora olha as fotos; GPU livre
+    robo = Robo(cfg, modo)
     app = criar_app(robo.hub, robo.ao_falar, robo.ao_texto, robo.status, robo.ao_controle, robo.ao_comando)
+
+    @app.get("/falas")
+    async def falas(request: Request, espera: float = 0):
+        """Falas pro agente do terminal (só do próprio PC: é o que se fala em casa)."""
+        if request.client.host not in ("127.0.0.1", "::1", "localhost"):
+            raise HTTPException(403)
+        return await robo.pegar_falas(min(espera, 300))
 
     @app.on_event("startup")
     async def _startup():
@@ -364,6 +416,8 @@ def main():
         cert, chave = gerar_certificado(ip)
         ssl = {"ssl_certfile": cert, "ssl_keyfile": chave}
     url = f"{'https' if https else 'http'}://{ip}:{porta}"
+    checa = "sim" if cfg["navegacao"]["checar_obstaculo"] else "não"
+    print(f"\n  Modo: {modo} (checagem de obstáculo com IA local: {checa})", flush=True)
     print(f"\n  Abra no celular: {url}\n", flush=True)
     if not https:
         print(f"  (no Chrome do celular, ative chrome://flags/#unsafely-treat-insecure-origin-as-secure com {url})\n",

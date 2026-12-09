@@ -1,3 +1,7 @@
+# local: a IA local (qwen no Ollama) decide e fala. terminal: um agente de fora (Claude Code,
+# agy, codex) pilota via scripts/pilotar.py — ver AGENTE.md. Dá pra trocar com run.py --modo.
+modo: local
+
 # Configuração do robo-2c-agent. Segredos (token do robô) ficam no .env, não aqui.
 
 robo:
