@@ -36,6 +36,9 @@ servidor:
 stt:
   # Já está no cache do HF (usado pelo karaokê): mobiuslabsgmbh/faster-whisper-large-v3-turbo
   modelo: mobiuslabsgmbh/faster-whisper-large-v3-turbo
+  # No modo terminal a GPU fica livre (sem qwen): usa o large-v3 completo, que erra menos em pt
+  # (~3 GB de VRAM). Comparação: scripts/comparar_stt.py
+  modelo_terminal: Systran/faster-whisper-large-v3
   device: cuda
   compute_type: float16
   idioma: pt

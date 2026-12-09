@@ -21,6 +21,16 @@
 4. [ ] Investigar: quadro preto da câmera (aconteceu uma vez) e o robô ter saído da base sozinho no
        primeiro dia.
 
+## STT (maior incômodo hoje)
+- [x] Modo terminal usa Whisper **large-v3** completo (`stt.modelo_terminal`); local segue no turbo.
+- [ ] Teste de verdade: falar ~10 frases conhecidas pro celular no robô e comparar com
+      `scripts\comparar_stt.py` (as falas gravadas até agora eram quase todas ruído do motor).
+- [ ] Se continuar ruim, o problema é o áudio, não o modelo: celular longe da boca e motor do robô.
+      Ideias: não transcrever com o robô andando, filtro passa-alta no celular, limiar do VAD maior,
+      ou microfone no fone/relógio da pessoa em vez do celular do robô.
+- [ ] Alucinação em ruído ("A CIDADE NO BRASIL"): o large-v3 inventa mais; apertar o filtro de
+      no_speech_prob/avg_logprob se aparecer muito.
+
 ## Código
 5. [ ] **Testes do orquestrador** (`src/main.py`): palavra de ativação, "para", fila do modo terminal,
        troca de ordem no meio da resposta. Hoje só 7 testes de partes isoladas.

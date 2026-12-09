@@ -394,6 +394,9 @@ def main():
         cfg["navegacao"]["checar_obstaculo"] = a.checar == "sim"
     elif modo == "terminal":
         cfg["navegacao"]["checar_obstaculo"] = False  # o agente de fora olha as fotos; GPU livre
+    if modo == "terminal" and not cfg["navegacao"]["checar_obstaculo"]:
+        # Sem o qwen na GPU dá pra usar um STT maior e melhor.
+        cfg["stt"]["modelo"] = cfg["stt"].get("modelo_terminal", cfg["stt"]["modelo"])
     robo = Robo(cfg, modo)
     app = criar_app(robo.hub, robo.ao_falar, robo.ao_texto, robo.status, robo.ao_controle, robo.ao_comando)
 
@@ -417,7 +420,8 @@ def main():
         ssl = {"ssl_certfile": cert, "ssl_keyfile": chave}
     url = f"{'https' if https else 'http'}://{ip}:{porta}"
     checa = "sim" if cfg["navegacao"]["checar_obstaculo"] else "não"
-    print(f"\n  Modo: {modo} (checagem de obstáculo com IA local: {checa})", flush=True)
+    print(f"\n  Modo: {modo} (checagem de obstáculo com IA local: {checa}; STT: {cfg['stt']['modelo']})",
+          flush=True)
     print(f"\n  Abra no celular: {url}\n", flush=True)
     if not https:
         print(f"  (no Chrome do celular, ative chrome://flags/#unsafely-treat-insecure-origin-as-secure com {url})\n",
