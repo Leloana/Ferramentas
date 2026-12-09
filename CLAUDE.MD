@@ -64,6 +64,11 @@ Este repositório (`Ferramentas`) agrupa scripts, automações e ecossistemas in
 * **Descrição:** Xiaomi Vacuum-Mop 2C (192.168.15.26, miIO na LAN) + Galaxy S23 como cabeça (página web: câmera, mic com VAD, fala, tela azul/verde/vermelha) + IA local (Whisper large-v3-turbo, `qwen3.5:9b` no Ollama com visão e ferramentas, Piper pt-BR). Missões por voz com rotas gravadas e checagem de obstáculo a cada passo. Rodar: `cd robo-2c-agent; .\venv\Scripts\python.exe run.py` (porta 8040).
 * **Stack:** FastAPI, WebSockets, python-miio, faster-whisper, Ollama, Piper, Vanilla JS.
 * **Documentação:** [`robo-2c-agent/README.md`](robo-2c-agent/README.md).
+
+#### 13. 🖨️ Impressão 3D (`/impressao_3d`)
+* **Descrição:** Action figures e objetos para imprimir, tudo local: descrição → referência (Qwen-Image-2.1) → geometria (Hunyuan3D 2.1 nativo do ComfyUI + BiRefNet) → pós em Python (escala em mm, sólido fechado via voxels, reforço de pontas < 1,2 mm, base, cortes com pinos e folga) → OrcaSlicer (Neptune 4 Pro). Rodar: `cd impressao_3d; .\venv\Scripts\python.exe figura.py <nome> "<descrição>" --cortes 0.62,0.43 --base 4`.
+* **Stack:** ComfyUI API, trimesh, manifold3d, scipy, embree, OrcaSlicer.
+* **Documentação:** [`impressao_3d/README.md`](impressao_3d/README.md).
 ---
 
 ### 🔴 Projetos Descontinuados / Arquivados (Mantidos para Referência)
