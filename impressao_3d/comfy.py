@@ -37,7 +37,8 @@ def garantir_servidor(espera_max=240):
     if not _RAIZ.exists():
         raise RuntimeError(f"ComfyUI não está no ar em {SERVIDOR} e não achei a instalação em {_RAIZ}")
     py = _RAIZ / "ComfyUI" / ".venv" / "Scripts" / "python.exe"
-    cmd = [str(py), "-s", "ComfyUI/main.py", "--enable-manager",
+    # --cache-none: não guarda modelos na RAM entre execuções (Qwen + Hunyuan passavam de 20 GB)
+    cmd = [str(py), "-s", "ComfyUI/main.py", "--enable-manager", "--cache-none",
            "--input-directory", str(_COMPARTILHADO / "input"),
            "--output-directory", str(_COMPARTILHADO / "output")]
     if _YAML:

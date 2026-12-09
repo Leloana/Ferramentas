@@ -107,14 +107,25 @@ def voxelizar(m, passo, log):
     furados = (validos < 3).mean()
     if furados > 0.05:
         log(f"  malha com furos: {furados:.0%} da grade decidida por menos de 3 eixos")
-    cheio = ndimage.binary_opening(cheio)  # tira fiapos de 1 voxel de raios ruins
+    # Partes mais finas que o voxel (estames, fios de cabelo) não têm "dentro" para os raios
+    # acharem: entram pela casca da superfície, só onde não encostam no sólido (senão a peça
+    # toda engordaria meio voxel). O reforço de espessura engrossa depois.
+    pts, _ = trimesh.sample.sample_surface(m, int(m.area / (passo * 0.4) ** 2))
+    idx = np.clip(np.floor((pts - origem) / passo).astype(int), 0, forma - 1)
+    casca = np.zeros(forma, dtype=bool)
+    casca[idx[:, 0], idx[:, 1], idx[:, 2]] = True
+    perto = ndimage.binary_dilation(cheio, iterations=1)
+    finos = casca & ~perto
+    if finos.any():
+        log(f"  {finos.sum() * passo ** 3:.0f} mm³ de partes mais finas que {passo} mm recuperadas da superfície")
+    cheio |= finos
 
-    rot, n = ndimage.label(cheio)
+    rot, n = ndimage.label(cheio, structure=np.ones((3, 3, 3)))
     if n > 1:
-        tamanhos = ndimage.sum(cheio, rot, range(1, n + 1))
-        manter = np.flatnonzero(tamanhos >= 0.02 * tamanhos.max()) + 1
+        tamanhos = ndimage.sum(cheio, rot, range(1, n + 1)) * passo ** 3
+        manter = np.flatnonzero(tamanhos >= 1.0) + 1  # só descarta poeira (< 1 mm³)
         cheio = np.isin(rot, manter)
-        log(f"  {n} pedaços sólidos; mantidos {len(manter)} (o resto era sujeira solta)")
+        log(f"  {n} pedaços; {n - len(manter)} grão(s) de poeira descartados, {len(manter)} mantidos")
     log(f"  grade {forma[0]}x{forma[1]}x{forma[2]} de {passo} mm, volume {cheio.sum() * passo ** 3 / 1000:.1f} cm³")
     return cheio, origem
 
@@ -143,6 +154,19 @@ def reforcar_finos(cheio, espessura_min, passo, log):
     log(f"  {n} ponta(s) fina(s) (< {espessura_min} mm, {vol:.1f} mm³) engrossada(s); "
         f"+{(novo.sum() - cheio.sum()) * passo ** 3:.1f} mm³ de material")
     return novo
+
+
+def _so_pecas_grandes(cheio, passo, log, fracao=0.02):
+    """Pedaço solto pequeno não imprime (cai da mesa) e costuma ser artefato: fica só o que conta."""
+    rot, n = ndimage.label(cheio, structure=np.ones((3, 3, 3)))
+    if n <= 1:
+        return cheio
+    tam = ndimage.sum(cheio, rot, range(1, n + 1))
+    manter = np.flatnonzero(tam >= fracao * tam.max()) + 1
+    if len(manter) < n:
+        log(f"  {n - len(manter)} pedaço(s) solto(s) pequeno(s) removido(s) "
+            f"(maior deles {np.sort(tam)[-len(manter) - 1] * passo ** 3:.0f} mm³)")
+    return np.isin(rot, manter)
 
 
 # ---------------------------------------------------------------- malha a partir da grade
@@ -312,6 +336,7 @@ def processar(raw, pasta, altura=150.0, espessura_min=1.2, passo=0.2, cortes=(),
     if reforcar:
         log(f"[pós] procurando partes com menos de {espessura_min} mm")
         cheio = reforcar_finos(cheio, espessura_min, passo, log)
+    cheio = _so_pecas_grandes(cheio, passo, log)
     man = extrair_malha(cheio, origem, passo, tolerancia, log)
     m = para_trimesh(man)
     bb = man.bounding_box()

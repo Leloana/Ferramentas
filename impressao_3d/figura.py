@@ -145,7 +145,7 @@ def main():
     ap.add_argument("--variacoes", type=int, default=1, help="quantas referências gerar para escolher")
     ap.add_argument("--seed", type=int, help="semente do Hunyuan3D")
     ap.add_argument("--passos", type=int, default=30)
-    ap.add_argument("--octree", type=int, default=384, help="256 rápido, 384 padrão, 512 mais detalhe")
+    ap.add_argument("--octree", type=int, default=384, help="256 rápido, 384 padrão. 512 estoura os 32 GB de RAM (o VoxelToMesh roda na CPU)")
     ap.add_argument("--altura", type=float, default=150, help="altura final em mm")
     ap.add_argument("--espessura-min", type=float, default=1.2, help="mm; partes mais finas são engrossadas")
     ap.add_argument("--passo", type=float, default=0.2, help="voxel (mm) da reconstrução; 0.15 = mais detalhe")
