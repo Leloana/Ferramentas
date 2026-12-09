@@ -7,7 +7,7 @@ ComfyUI local da RTX 4070, sem custom nodes.
 | Etapa | Ferramenta | Entrada → Saída | Tempo (4070) |
 | --- | --- | --- | --- |
 | 1. Referência | Codex CLI ou Qwen-Image-2.1 | descrição → `ref.png` | variável |
-| 2. Geometria | Hunyuan3D 2.1, só a forma (ComfyUI nativo) + BiRefNet para tirar o fundo | `ref.png` → `raw.glb` | ~2,5 min (octree 384) |
+| 2. Geometria | Hunyuan3D 2.1 ou 2.0 multivista + BiRefNet | referência(s) → `raw.glb` | ~2,5 min em 2.1 (octree 384) |
 | 3. Pós | Python (trimesh, manifold3d, scipy) | `raw.glb` → `figura.stl`, `partes/*.stl`, `previa*.png` | ~1 min |
 | 4. Fatiar | OrcaSlicer | `partes/*.stl` → G-code | manual |
 
@@ -36,6 +36,7 @@ Opções principais:
 | --- | --- | --- |
 | `--imagem foto.png` | | usa sua imagem em vez de gerar a referência |
 | `--motor-imagem` | `codex` | requer Codex CLI autenticado com ImageGen. Use `qwen` para rodar offline |
+| `--multivista` | desligado | gera frente, esquerda, costas e direita com Codex e usa o Hunyuan3D 2.0 multivista |
 | `--objeto` | | item que não é personagem (vaso, chaveiro): muda o prompt de estilo |
 | `--variacoes 4` | 1 | gera várias referências (`ref_2.png`...); renomeie a melhor para `ref.png` |
 | `--etapas` | `ref,malha,pos,fatiar` | refaz só parte do fluxo. `blender` abre a figura para retoque |
@@ -59,6 +60,17 @@ Fluxo típico:
 # 3) acertar os cortes olhando previa_partes.png e mandar para o Orca
 .\venv\Scripts\python.exe figura.py guerreira --etapas pos,fatiar --cortes 0.8,0.45 --base 4
 ```
+
+### Quatro vistas
+
+Passe `--multivista` nas etapas `ref,malha`. Com `--imagem`, o Codex usa a imagem indicada
+como frente. Para usar vistas próprias, salve `ref.png`, `ref_esquerda.png`, `ref_costas.png`
+e `ref_direita.png` na pasta do projeto e rode `--etapas malha,pos --multivista`.
+Use vistas ortográficas na mesma pose e escala.
+
+O modo requer [hunyuan3d-dit-v2-mv_fp16.safetensors](https://huggingface.co/Comfy-Org/hunyuan3D_2.0_repackaged/resolve/main/split_files/hunyuan3d-dit-v2-mv_fp16.safetensors),
+o checkpoint do template `3d_hunyuan3d_multiview_to_model`. Salve o arquivo em
+`%LOCALAPPDATA%\Comfy-Desktop\ComfyUI-Shared\models\checkpoints` se ele estiver ausente.
 
 ## O que o pós-processamento faz
 

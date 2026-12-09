@@ -44,6 +44,13 @@ ESTILO_OBJETO = (
     "grey resin 3D print prototype, crisp details, solid pure white background, soft even neutral studio "
     "lighting, no harsh shadows, no cast shadow, front three-quarter view, no text."
 )
+VISTAS = {
+    "front": "ref.png",
+    "left": "ref_esquerda.png",
+    "back": "ref_costas.png",
+    "right": "ref_direita.png",
+}
+CHECKPOINT_MV = "hunyuan3d-dit-v2-mv_fp16.safetensors"
 
 
 def log(msg):
@@ -80,22 +87,38 @@ def gerar_referencia_codex(pasta, destino, prompt, referencia=None):
 
 
 def etapa_referencia(pasta, cfg):
+    if cfg["multivista"] and cfg["motor_imagem"] == "qwen":
+        frente = Path(cfg["imagem"]) if cfg["imagem"] else pasta / VISTAS["front"]
+        faltam = [nome for lado, nome in VISTAS.items()
+                  if lado != "front" and not (pasta / nome).is_file()]
+        if faltam or not frente.is_file():
+            raise RuntimeError("Multivista offline exige uma frente e as vistas " +
+                               ", ".join(VISTAS.values()) + f" em {pasta}.")
     if cfg["imagem"]:
         destino = pasta / "ref.png"
         if Path(cfg["imagem"]).resolve() != destino.resolve():
             with Image.open(cfg["imagem"]) as imagem:
                 imagem.save(destino)
         log(f"[1/4] referência: usando {cfg['imagem']}")
+        if cfg["multivista"] and cfg["motor_imagem"] == "codex":
+            gerar_vistas_codex(pasta)
+        return
+    if cfg["multivista"] and cfg["motor_imagem"] == "qwen":
+        log("[1/4] usando as quatro vistas fornecidas")
         return
     if not cfg["descricao"]:
         sys.exit("Falta a descrição (ou --imagem) para gerar a referência.")
     modelo = ESTILO_OBJETO if cfg["objeto"] else ESTILO
     prompt = modelo.format(desc=cfg["descricao"])
+    if cfg["multivista"]:
+        prompt = prompt.replace("front three-quarter view", "front orthographic view")
     if cfg["motor_imagem"] == "codex":
         for i in range(cfg["variacoes"]):
             destino = pasta / ("ref.png" if i == 0 else f"ref_{i + 1}.png")
             log(f"[1/4] referência {i + 1}/{cfg['variacoes']} (Codex)...")
             gerar_referencia_codex(pasta, destino, prompt)
+        if cfg["multivista"]:
+            gerar_vistas_codex(pasta)
         (pasta / "prompt.txt").write_text(prompt + "\n", encoding="utf-8")
         return
     comfy.garantir_servidor()
@@ -125,6 +148,49 @@ def gerar_referencia_qwen(pasta, cfg, prompt):
                                                    if cfg["variacoes"] > 1 else ""))
 
 
+def gerar_vistas_codex(pasta):
+    frente = pasta / VISTAS["front"]
+    with tempfile.TemporaryDirectory(prefix=".vistas-", dir=pasta) as temporaria:
+        temporaria = Path(temporaria)
+        for lado, angulo in (("left", "camera looking directly at the object's left side"),
+                             ("back", "camera looking directly at the back"),
+                             ("right", "camera looking directly at the object's right side")):
+            log(f"[1/4] gerando {VISTAS[lado]} a partir da frente...")
+            prompt = (
+                f"Re-render the attached exact object as a single full-body orthographic view, {angulo}. "
+                "Rotate only the camera around the vertical axis. Keep pose, proportions, accessories, "
+                "asymmetry, scale and framing identical. Matte light grey resin, neutral diffuse light, "
+                "plain pure white background, no cast shadow, text, pedestal or additional objects."
+            )
+            gerar_referencia_codex(pasta, temporaria / VISTAS[lado], prompt, frente)
+        for vista in temporaria.iterdir():
+            vista.replace(pasta / vista.name)
+
+
+def configurar_multivista(wf, pasta):
+    faltam = [nome for nome in VISTAS.values() if not (pasta / nome).is_file()]
+    if faltam:
+        raise RuntimeError("Vistas ausentes em " + str(pasta) + ": " + ", ".join(faltam))
+    if CHECKPOINT_MV not in comfy.opcoes("ImageOnlyCheckpointLoader", "ckpt_name"):
+        raise RuntimeError(f"Instale {CHECKPOINT_MV} na pasta models/checkpoints do ComfyUI.")
+    wf["1"]["inputs"]["ckpt_name"] = CHECKPOINT_MV
+    wf["4"]["inputs"]["resolution"] = 3072
+    wf["7"]["inputs"]["cfg"] = 7.5
+    wf["13"]["inputs"]["crop"] = "none"
+    cond = {"front": ["13", 0]}
+    for lado in ("left", "back", "right"):
+        ids = {n: f"{lado}_{n}" for n in ("2", "21", "22", "13")}
+        for n, novo in ids.items():
+            no = copy.deepcopy(wf[n])
+            for campo, valor in no["inputs"].items():
+                if isinstance(valor, list) and valor[0] in ids:
+                    no["inputs"][campo] = [ids[valor[0]], valor[1]]
+            wf[novo] = no
+        wf[ids["2"]]["inputs"]["image"] = comfy.enviar_imagem(pasta / VISTAS[lado])
+        cond[lado] = [ids["13"], 0]
+    wf["6"] = {"class_type": "Hunyuan3Dv2ConditioningMultiView", "inputs": cond}
+
+
 def etapa_malha(pasta, cfg):
     ref = pasta / "ref.png"
     if not ref.exists():
@@ -133,11 +199,14 @@ def etapa_malha(pasta, cfg):
     comfy.liberar_vram()  # tira o Qwen da VRAM antes do Hunyuan
     wf = _carregar_wf("malha_hunyuan3d_21.json")
     wf["2"]["inputs"]["image"] = comfy.enviar_imagem(ref)
+    if cfg["multivista"]:
+        configurar_multivista(wf, pasta)
     seed = cfg["seed"] if cfg["seed"] is not None else random.randint(0, 2**32 - 1)
     wf["7"]["inputs"]["seed"] = seed
     wf["7"]["inputs"]["steps"] = cfg["passos"]
     wf["8"]["inputs"]["octree_resolution"] = cfg["octree"]
-    log(f"[2/4] geometria 3D (Hunyuan3D 2.1, octree {cfg['octree']}, seed {seed})...")
+    modelo = "Hunyuan3D 2.0 multivista" if cfg["multivista"] else "Hunyuan3D 2.1"
+    log(f"[2/4] geometria 3D ({modelo}, octree {cfg['octree']}, seed {seed})...")
     t = time.monotonic()
     try:
         out = comfy.rodar(wf)
@@ -191,6 +260,8 @@ def main():
     ap.add_argument("--imagem", help="usa esta imagem como referência em vez de gerar")
     ap.add_argument("--motor-imagem", choices=("codex", "qwen"), default="codex",
                     help="Codex CLI (padrão) ou Qwen local")
+    ap.add_argument("--multivista", action="store_true",
+                    help="usa frente, esquerda, costas e direita com Hunyuan3D 2.0")
     ap.add_argument("--objeto", action="store_true", help="item que não é personagem (vaso, chaveiro, peça)")
     ap.add_argument("--etapas", default="ref,malha,pos,fatiar", help="ref,malha,pos,fatiar,blender")
     ap.add_argument("--variacoes", type=int, default=1, help="quantas referências gerar para escolher")
@@ -207,6 +278,8 @@ def main():
     a = ap.parse_args()
     if a.variacoes < 1:
         ap.error("--variacoes deve ser pelo menos 1")
+    if a.multivista and a.variacoes != 1:
+        ap.error("escolha uma única frente para --multivista, ou gere as variações antes e use --imagem")
 
     pasta = AQUI / "projetos" / a.nome
     pasta.mkdir(parents=True, exist_ok=True)
