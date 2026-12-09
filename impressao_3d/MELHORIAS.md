@@ -1,8 +1,5 @@
 # Melhorias pendentes (pedidas em 2026-12-09, para 2026-12-10)
 
-1. **Referência gerada pelo Codex, não local.** A imagem 2D vem do Codex (geração de imagem via
-   `codex` CLI) em vez do Qwen-Image local, para ter mais qualidade. O Qwen fica como alternativa
-   offline.
 2. **Mais de uma imagem de referência para a 3D.** Gerar vistas consistentes (frente, costas,
    esquerda, direita) e passar todas para a geometria, para a peça ficar boa em todos os ângulos.
    Caminho provável: `Hunyuan3Dv2ConditioningMultiView` (nativo do ComfyUI, template
@@ -14,6 +11,8 @@
    perfil 0.20 Standard, e foi preciso separar e organizar pela interface.
 
 ## Achados de 2026-12-09
+
+- A referência padrão usa `codex exec` com ImageGen. A alternativa offline é `--motor-imagem qwen`.
 
 - Octree 512 no Hunyuan levou o ComfyUI a 47 GB de memória privada (o `VoxelToMesh` roda na CPU).
   Ficar no 384.

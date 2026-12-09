@@ -1,11 +1,12 @@
-# Impressão 3D: action figures e objetos gerados localmente
+# Impressão 3D de action figures e objetos
 
 Descrição em texto (ou uma imagem) → referência 2D → malha 3D → STL cortado com pinos → OrcaSlicer
-(Neptune 4 Pro). Tudo roda no PC da RTX 4070 pelo ComfyUI, sem custom nodes.
+(Neptune 4 Pro). A referência usa o ImageGen via Codex CLI por padrão. A geometria roda no
+ComfyUI local da RTX 4070, sem custom nodes.
 
 | Etapa | Ferramenta | Entrada → Saída | Tempo (4070) |
 | --- | --- | --- | --- |
-| 1. Referência | Qwen-Image-2.1 (ComfyUI) | descrição → `ref.png` | ~30 s |
+| 1. Referência | Codex CLI ou Qwen-Image-2.1 | descrição → `ref.png` | variável |
 | 2. Geometria | Hunyuan3D 2.1, só a forma (ComfyUI nativo) + BiRefNet para tirar o fundo | `ref.png` → `raw.glb` | ~2,5 min (octree 384) |
 | 3. Pós | Python (trimesh, manifold3d, scipy) | `raw.glb` → `figura.stl`, `partes/*.stl`, `previa*.png` | ~1 min |
 | 4. Fatiar | OrcaSlicer | `partes/*.stl` → G-code | manual |
@@ -34,6 +35,7 @@ Opções principais:
 | Opção | Padrão | O quê |
 | --- | --- | --- |
 | `--imagem foto.png` | | usa sua imagem em vez de gerar a referência |
+| `--motor-imagem` | `codex` | requer Codex CLI autenticado com ImageGen. Use `qwen` para rodar offline |
 | `--objeto` | | item que não é personagem (vaso, chaveiro): muda o prompt de estilo |
 | `--variacoes 4` | 1 | gera várias referências (`ref_2.png`...); renomeie a melhor para `ref.png` |
 | `--etapas` | `ref,malha,pos,fatiar` | refaz só parte do fluxo. `blender` abre a figura para retoque |
