@@ -23,10 +23,10 @@ from pathlib import Path
 from PIL import Image
 
 import comfy
+import fatiar
 import pos_processar
 
 AQUI = Path(__file__).parent
-ORCA = Path(r"C:\Program Files\OrcaSlicer\orca-slicer.exe")
 BLENDER = next(Path(r"C:\Program Files\Blender Foundation").glob("Blender*/blender.exe"), None)
 
 # Estilo fixo da referência: protótipo de resina cinza, fundo branco, luz chapada.
@@ -229,11 +229,12 @@ def etapa_fatiar(pasta, cfg):
     partes = sorted((pasta / "partes").glob("*.stl"))
     if not partes:
         sys.exit("Sem partes para fatiar; rode a etapa pos.")
-    if not ORCA.exists():
-        log(f"[4/4] OrcaSlicer não encontrado em {ORCA}; abra as partes manualmente: {pasta / 'partes'}")
-        return
-    log(f"[4/4] abrindo {len(partes)} parte(s) no OrcaSlicer — veja o checklist no README")
-    subprocess.Popen([str(ORCA), *map(str, partes)])
+    peca = partes[0] if not cfg["objeto"] else None
+    if cfg["peca_adaptativa"]:
+        if cfg["peca_adaptativa"] > len(partes):
+            sys.exit(f"--peca-adaptativa deve estar entre 1 e {len(partes)}.")
+        peca = partes[cfg["peca_adaptativa"] - 1]
+    fatiar.fatiar(pasta, partes, peca, cfg["filamento"], log)
 
 
 def etapa_blender(pasta, cfg):
@@ -275,11 +276,16 @@ def main():
     ap.add_argument("--cortes", default="", help="alturas de corte, fração (0.84) ou mm (126). Ex.: 0.84,0.5")
     ap.add_argument("--folga", type=float, default=0.22, help="folga radial do pino (mm)")
     ap.add_argument("--base", type=float, default=0, help="altura da base redonda (mm); 0 = sem base")
+    ap.add_argument("--filamento", type=Path, help="preset JSON do Orca (padrão: PETG calibrado)")
+    ap.add_argument("--peca-adaptativa", type=int,
+                    help="número da peça que recebe camadas variáveis; 1 por padrão para personagens")
     a = ap.parse_args()
     if a.variacoes < 1:
         ap.error("--variacoes deve ser pelo menos 1")
     if a.multivista and a.variacoes != 1:
         ap.error("escolha uma única frente para --multivista, ou gere as variações antes e use --imagem")
+    if a.peca_adaptativa is not None and a.peca_adaptativa < 1:
+        ap.error("--peca-adaptativa deve ser pelo menos 1")
 
     pasta = AQUI / "projetos" / a.nome
     pasta.mkdir(parents=True, exist_ok=True)

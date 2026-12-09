@@ -9,7 +9,7 @@ ComfyUI local da RTX 4070, sem custom nodes.
 | 1. Referência | Codex CLI ou Qwen-Image-2.1 | descrição → `ref.png` | variável |
 | 2. Geometria | Hunyuan3D 2.1 ou 2.0 multivista + BiRefNet | referência(s) → `raw.glb` | ~2,5 min em 2.1 (octree 384) |
 | 3. Pós | Python (trimesh, manifold3d, scipy) | `raw.glb` → `figura.stl`, `partes/*.stl`, `previa*.png` | ~1 min |
-| 4. Fatiar | OrcaSlicer | `partes/*.stl` → G-code | manual |
+| 4. Fatiar | OrcaSlicer CLI | `partes/*.stl` → `impressao.3mf` e `plate_N.gcode` | variável |
 
 Por que esses modelos: TripoSG e Hi3DGen não estavam instalados e precisariam de custom nodes com
 dependências compiladas. O ComfyUI 0.37 já traz o Hunyuan3D 2.1 nativo, que gera só a geometria e cabe
@@ -28,7 +28,7 @@ cd impressao_3d
 ```
 
 Se o ComfyUI estiver fechado, o script sobe ele sozinho em modo headless (log em `comfy_server.log`).
-Tudo vai para `projetos/<nome>/`. No fim abre o OrcaSlicer com as partes.
+Tudo vai para `projetos/<nome>/`. A etapa `fatiar` salva o projeto e o G-code localmente.
 
 Opções principais:
 
@@ -41,13 +41,15 @@ Opções principais:
 | `--variacoes 4` | 1 | gera várias referências (`ref_2.png`...); renomeie a melhor para `ref.png` |
 | `--etapas` | `ref,malha,pos,fatiar` | refaz só parte do fluxo. `blender` abre a figura para retoque |
 | `--seed N` | aleatória | semente do Hunyuan3D (outra semente = outra malha da mesma imagem) |
-| `--octree` | 384 | 256 rápido, 512 mais detalhe (mais lento) |
+| `--octree` | 384 | 256 para teste rápido. Use até 384 com 32 GB de RAM |
 | `--altura` | 150 | altura da figura em mm (a base soma por cima) |
 | `--espessura-min` | 1,2 | mm; pontas mais finas que isso são engrossadas |
 | `--passo` | 0,2 | voxel da reconstrução em mm; 0,15 dá mais detalhe e usa mais RAM |
 | `--cortes` | | onde cortar: fração da altura (0.62) ou mm (95). Ex.: `0.62,0.43` |
 | `--folga` | 0,22 | folga radial do furo do pino em mm (0,20–0,25 no PLA) |
 | `--base` | 0 | altura em mm de uma base redonda embaixo dos pés |
+| `--filamento perfil.json` | PETG calibrado | usa um preset de filamento do Orca |
+| `--peca-adaptativa N` | 1 para personagens | seleciona a parte para camadas variáveis. Com `--objeto`, ficam fixas por padrão |
 
 Fluxo típico:
 
@@ -57,7 +59,7 @@ Fluxo típico:
 # (renomeie a melhor para ref.png)
 # 2) gerar a 3D e olhar previa.png; se não gostar, rode de novo com outra --seed
 .\venv\Scripts\python.exe figura.py guerreira --etapas malha,pos
-# 3) acertar os cortes olhando previa_partes.png e mandar para o Orca
+# 3) acertar os cortes e gerar o projeto e o G-code com o Orca
 .\venv\Scripts\python.exe figura.py guerreira --etapas pos,fatiar --cortes 0.8,0.45 --base 4
 ```
 
@@ -95,18 +97,30 @@ Corte onde a seção é uma ilha só e grossa: pescoço (personagem chibi ~0,62;
 e cintura acima das mãos. Se o corte passar pelos braços, mãos e antebraços saem como partes soltas
 com pino (funciona, mas são peças pequenas). Olhe `previa_partes.png` e ajuste.
 
-### O que fica manual
+### Projeto OrcaSlicer e G-code
+
+O fatiador carrega as cópias dos perfis `Elegoo Neptune 4 Pro (0.4 nozzle) - Cópia` e
+`0.12mm Fine @Elegoo N4Pro 0.4 nozzle - Cópia` de `%APPDATA%\OrcaSlicer\user\default`.
+Quando os perfis oficiais vêm em `.opc`, a primeira execução baixa os JSONs oficiais do Orca
+2.4.0 e os guarda em `projetos/.perfis_orca_v2.4.0/`. A mesa usa objetos separados, arranjo
+automático, paredes Arachne e suportes Tree Slim a 45°.
+
+Nos personagens, a curva de camada variável de 0,08 a 0,16 mm usa a inclinação da superfície da
+primeira peça, que corresponde à parte mais alta da figura após os cortes. Se a cabeça estiver em
+outra peça, passe `--peca-adaptativa N`. Use `--objeto` ao fatiar vasos e outros objetos para manter
+a camada de 0,12 mm.
+
+O padrão usa a calibração de PETG da Neptune 4 Pro, com bico a 240 °C, mesa a 75 °C e
+`SET_GCODE_OFFSET Z=-1.11` após o homing. A opção `--filamento` troca o material e deixa o
+G-code inicial do preset de máquina. Abra `impressao.3mf` para ver a mesa e os suportes.
+Cada `plate_N.gcode` corresponde a uma placa desse projeto. O log fica em `orca.log`.
+
+### Retoque e acabamento
 
 - **Cavar olhos e boca**: não dá para automatizar com segurança. O prompt já pede olhos e boca bem
   esculpidos. Se precisar, `--etapas blender` abre a figura; no Sculpt use Draw com Subtract, exporte
   como `retocada.stl` na pasta do projeto e rode `--etapas pos,fatiar` (a etapa pos passa a usar a
   retocada).
-- **Fatiar**: o Orca abre com as partes carregadas. Checklist:
-  - Impressora: `Elegoo Neptune 4 Pro (0.4 nozzle) - Cópia`; processo `0.12mm Fine @Elegoo N4Pro - Cópia`.
-  - Qualidade → Gerador de paredes: **Arachne**.
-  - Botão direito na peça da cabeça → **Altura de camada variável → Adaptativa** (fica 0,08–0,16 no rosto).
-  - Suporte: **Tree (auto)**, ângulo limite ~45°. Use "pintar suporte" para não pôr suporte no rosto.
-  - Cada parte já sai com a face do corte para baixo (apoio plano na mesa, sem suporte no encaixe).
 - **Acabamento**: lixa d'água, primer, tinta acrílica. Teste o encaixe do pino antes de colar; se
   ficar justo, rode de novo com `--folga 0.25`.
 
@@ -115,4 +129,5 @@ com pino (funciona, mas são peças pequenas). Olhe `previa_partes.png` e ajuste
 - `figura.py`: orquestra as etapas.
 - `comfy.py`: cliente da API do ComfyUI (sobe headless se estiver fora).
 - `pos_processar.py`: pós-processamento (também roda sozinho: `python pos_processar.py raw.glb pasta --altura 150`).
+- `fatiar.py`: perfis, arranjo da mesa e exportação de projeto e G-code pelo OrcaSlicer.
 - `workflows/`: os dois workflows em formato API. Também abrem arrastando para o ComfyUI.
