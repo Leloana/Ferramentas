@@ -11,6 +11,7 @@ Uso direto:  python pos_processar.py projetos/x/raw.glb projetos/x --altura 150 
 """
 import argparse
 import math
+import shutil
 from pathlib import Path
 
 import manifold3d as mf
@@ -176,18 +177,41 @@ def extrair_malha(cheio, origem, passo, tolerancia, log):
     # campo de distância com sinal, suavizado de leve, para a superfície não ficar em degraus
     sd = (ndimage.distance_transform_edt(~cheio) - ndimage.distance_transform_edt(cheio)).astype(np.float32)
     sd = ndimage.gaussian_filter(sd, 1.0)
-    verts, faces, _, _ = measure.marching_cubes(sd, level=0.0)
+    verts, faces, _, _ = measure.marching_cubes(sd, level=0.0, allow_degenerate=False)
     verts = verts * passo + origem + passo / 2
-    t = trimesh.Trimesh(verts, faces, process=True)
+    t = trimesh.Trimesh(verts, faces, process=False)
+    t.remove_unreferenced_vertices()
     if t.volume < 0:
         t.invert()
     # Taubin tira os degraus da grade sem encolher a peça
-    trimesh.smoothing.filter_taubin(t, lamb=0.5, nu=-0.53, iterations=12)
+    # Normaliza a vizinhança simétrica de cada vértice em ponto flutuante.
+    # Arestas duplicadas em uma matriz booleana podem alterar o peso da média.
+    arestas = t.edges_unique
+    vizinhanca = trimesh.graph.edges_to_coo(
+        np.vstack((arestas, arestas[:, ::-1])), count=len(t.vertices),
+        data=np.ones(2 * len(arestas), dtype=np.float64),
+    ).tocsr()
+    graus = np.asarray(vizinhanca.sum(axis=1)).ravel()
+    laplaciano = vizinhanca.multiply((1 / graus)[:, None]).tocsr()
+    trimesh.smoothing.filter_taubin(t, lamb=0.5, nu=0.525, iterations=12,
+                                    laplacian_operator=laplaciano)
     man = para_manifold(t)
     n0 = man.num_tri()
-    man = man.simplify(tolerancia)
+    simplificada = man.simplify(tolerancia)
+    limite_aresta = 8 * passo
+    aresta_max = para_trimesh(simplificada).edges_unique_length.max()
+    if aresta_max <= limite_aresta:
+        man = simplificada
+    else:
+        log(f"  mantendo malha da grade: a simplificação gerou aresta de {aresta_max:.2f} mm "
+            f"(limite {limite_aresta:.2f} mm)")
     log(f"  malha fechada: {n0:,} -> {man.num_tri():,} triângulos (simplificação {tolerancia} mm)".replace(",", "."))
-    return man
+    # A própria conversão para Manifold pode colapsar arestas quase degeneradas.
+    exportavel = para_trimesh(man)
+    if exportavel.edges_unique_length.max() > limite_aresta and t.is_watertight:
+        log("  usando a superfície de marching cubes para o STL sem operações booleanas")
+        exportavel = t
+    return man, exportavel
 
 
 # ---------------------------------------------------------------- 4. base
@@ -337,16 +361,16 @@ def processar(raw, pasta, altura=150.0, espessura_min=1.2, passo=0.2, cortes=(),
         log(f"[pós] procurando partes com menos de {espessura_min} mm")
         cheio = reforcar_finos(cheio, espessura_min, passo, log)
     cheio = _so_pecas_grandes(cheio, passo, log)
-    man = extrair_malha(cheio, origem, passo, tolerancia, log)
-    m = para_trimesh(man)
+    man, m = extrair_malha(cheio, origem, passo, tolerancia, log)
     bb = man.bounding_box()
     man = man.translate([0, 0, -bb[2]])
-    m.apply_translation([0, 0, -bb[2]])
+    m.apply_translation([0, 0, -m.bounds[0][2]])
     e = m.extents
     log(f"  tamanho final: {e[0]:.1f} x {e[1]:.1f} x {e[2]:.1f} mm (L x P x A)")
     if base > 0:
         man = adicionar_base(man, m, base, log)
-    para_trimesh(man).export(pasta / "figura.stl")
+        m = para_trimesh(man)
+    m.export(pasta / "figura.stl")
     log(f"[pós] figura inteira: {pasta / 'figura.stl'}")
 
     if cortes:
@@ -363,7 +387,7 @@ def processar(raw, pasta, altura=150.0, espessura_min=1.2, passo=0.2, cortes=(),
             e = t.extents
             log(f"  {nome.name}: {e[0]:.0f} x {e[1]:.0f} x {e[2]:.0f} mm, {t.volume / 1000:.1f} cm³")
     else:
-        para_trimesh(man).export(pasta / "partes" / "parte_01.stl")
+        shutil.copyfile(pasta / "figura.stl", pasta / "partes" / "parte_01.stl")
     previa([pasta / "figura.stl"], pasta / "previa.png")
     if cortes:
         previa(sorted((pasta / "partes").glob("*.stl")), pasta / "previa_partes.png")

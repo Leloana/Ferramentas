@@ -64,7 +64,8 @@ Fluxo típico:
 2. **Reconstrói o sólido** numa grade de voxels: a malha crua do Hunyuan vem com furos, arestas
    não-manifold, bolhas internas e milhares de lascas soltas. Dentro/fora é decidido por paridade de
    raios nos 3 eixos com voto da maioria, então furos pequenos não estragam o preenchimento. Sai uma
-   malha sempre fechada, suavizada (Taubin) e simplificada.
+   malha fechada e suavizada (Taubin). A simplificação só é usada se a maior aresta ficar dentro
+   de oito voxels (1,6 mm com o passo padrão).
 3. **Reforça partes finas**: o que é mais fino que `--espessura-min` *e se projeta para fora* do corpo
    (pontas de cabelo, dedos, espada) é engrossado. Quinas de partes grossas ficam como estão.
 4. **Base** opcional.

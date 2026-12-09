@@ -20,8 +20,5 @@
 - O ComfyUI guardava os modelos já usados na RAM. Agora o servidor sobe com `--cache-none`.
 - Flores e estames finos: o prompt pede "thick and sturdy", mas o Qwen ainda desenha estames
   finíssimos; o reforço de espessura mínima engrossa depois.
-- Vaso com lírio-aranha (`projetos/vaso_lirio_aranha`): a malha crua do Hunyuan ficou ótima. O pós
-  recupera os estames (mais finos que o voxel) e engrossa as pontas. **Bug aberto:** sobram "agulhas"
-  retas na prévia. São 355 triângulos compridos (arestas de até 61 mm) presos à peça, criados pela
-  `Manifold.simplify()` (ou pelo Taubin). Próximo passo: trocar a simplificação (ou limitar o
-  comprimento de aresta) e conferir com `m.edges_unique_length.max()`.
+- Vaso com lírio-aranha (`projetos/vaso_lirio_aranha`): removida a degeneração na extração da
+  superfície. O Taubin usa vizinhança simétrica e a simplificação tem um limite de aresta.
