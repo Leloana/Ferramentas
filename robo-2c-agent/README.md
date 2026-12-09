@@ -98,6 +98,8 @@ celular corta a frase e manda. Tem também um campo pra digitar comandos.
   por `scripts\pilotar.py` (foto, andar, girar, falar, ouvir-fila). Não carrega o qwen (GPU livre) e
   desliga a checagem automática de obstáculo (o agente olha as fotos). Guia pro agente: [AGENTE.md](AGENTE.md).
 
+Pendências e ideias: [PROXIMOS_PASSOS.md](PROXIMOS_PASSOS.md).
+
 ## Outros comandos
 
 ```powershell

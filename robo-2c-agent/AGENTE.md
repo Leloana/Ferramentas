@@ -32,7 +32,8 @@ Falas: no modo terminal toda fala transcrita vai pra fila (não precisa dizer "A
 ## Como pilotar com segurança
 
 1. Leia `data/memoria_casa.md` antes: cômodos, tapetes, perigos.
-2. Ciclo: `foto` → olhe → `girar`/`andar` curto (1–3 s) → `foto` de novo. Nunca ande sem ter olhado.
+2. Ciclo: `foto` → olhe → `girar`/`andar` curto (1–3 s) → olhe a foto que o próprio comando já tirou
+   (`foto: <caminho>`). Nunca ande sem ter olhado. A visão é sua: nenhum modelo local checa obstáculo.
 3. A câmera é a ultra-angular do celular, montada atrás do centro; o corpo do robô ocupa ~40% de
    baixo da imagem. O que está logo à frente do para-choque aparece pouco: ande pouco perto de coisas.
 4. **Não entre embaixo de móveis** (cama, sofá, poltrona, rack): o robô cabe, o celular bate e cai.

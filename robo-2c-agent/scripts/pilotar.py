@@ -60,6 +60,17 @@ def main():
     else:
         valor = int(args[0]) if args else 0
         r = httpx.post(f"{URL}/mover", json={"acao": cmd, "valor": valor}, timeout=120)
+        print(r.status_code, r.text)
+        if cmd in ("andar", "frente", "girar") and r.status_code == 200 and "--sem-foto" not in args:
+            # Já devolve a foto de depois do movimento: o agente olha e decide o próximo passo.
+            time.sleep(0.4)
+            CAPTURAS.mkdir(parents=True, exist_ok=True)
+            arq = CAPTURAS / f"agente_{time.strftime('%Y%m%d_%H%M%S')}.jpg"
+            f = httpx.get(f"{URL}/foto", timeout=15)
+            if f.status_code == 200:
+                arq.write_bytes(f.content)
+                print("foto:", arq.resolve())
+        return
     print(r.status_code, r.text)
 
 
