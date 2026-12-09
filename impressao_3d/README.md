@@ -1,0 +1,103 @@
+# Impressão 3D: action figures e objetos gerados localmente
+
+Descrição em texto (ou uma imagem) → referência 2D → malha 3D → STL cortado com pinos → OrcaSlicer
+(Neptune 4 Pro). Tudo roda no PC da RTX 4070 pelo ComfyUI, sem custom nodes.
+
+| Etapa | Ferramenta | Entrada → Saída | Tempo (4070) |
+| --- | --- | --- | --- |
+| 1. Referência | Qwen-Image-2.1 (ComfyUI) | descrição → `ref.png` | ~30 s |
+| 2. Geometria | Hunyuan3D 2.1, só a forma (ComfyUI nativo) + BiRefNet para tirar o fundo | `ref.png` → `raw.glb` | ~2,5 min (octree 384) |
+| 3. Pós | Python (trimesh, manifold3d, scipy) | `raw.glb` → `figura.stl`, `partes/*.stl`, `previa*.png` | ~1 min |
+| 4. Fatiar | OrcaSlicer | `partes/*.stl` → G-code | manual |
+
+Por que esses modelos: TripoSG e Hi3DGen não estavam instalados e precisariam de custom nodes com
+dependências compiladas. O ComfyUI 0.37 já traz o Hunyuan3D 2.1 nativo, que gera só a geometria e cabe
+em 12 GB. O Qwen-Image-2.1 já estava instalado (`tts_platform_pt`). O TRELLIS.2 também é nativo, e é
+a alternativa se um dia faltar detalhe (template `3d_pixal3d_trellis2_image_to_model` no ComfyUI).
+
+Pesos usados (em `%LOCALAPPDATA%\Comfy-Desktop\ComfyUI-Shared\models`):
+`checkpoints/hunyuan_3d_v2.1.safetensors` (7,4 GB), `background_removal/birefnet.safetensors` (0,4 GB),
+mais os do Qwen-Image-2.1 que já existiam.
+
+## Uso
+
+```powershell
+cd impressao_3d
+.\venv\Scripts\python.exe figura.py samurai "chibi samurai with spiky hair, armor, katana at the waist" --cortes 0.62,0.43 --base 4
+```
+
+Se o ComfyUI estiver fechado, o script sobe ele sozinho em modo headless (log em `comfy_server.log`).
+Tudo vai para `projetos/<nome>/`. No fim abre o OrcaSlicer com as partes.
+
+Opções principais:
+
+| Opção | Padrão | O quê |
+| --- | --- | --- |
+| `--imagem foto.png` | | usa sua imagem em vez de gerar a referência |
+| `--objeto` | | item que não é personagem (vaso, chaveiro): muda o prompt de estilo |
+| `--variacoes 4` | 1 | gera várias referências (`ref_2.png`...); renomeie a melhor para `ref.png` |
+| `--etapas` | `ref,malha,pos,fatiar` | refaz só parte do fluxo. `blender` abre a figura para retoque |
+| `--seed N` | aleatória | semente do Hunyuan3D (outra semente = outra malha da mesma imagem) |
+| `--octree` | 384 | 256 rápido, 512 mais detalhe (mais lento) |
+| `--altura` | 150 | altura da figura em mm (a base soma por cima) |
+| `--espessura-min` | 1,2 | mm; pontas mais finas que isso são engrossadas |
+| `--passo` | 0,2 | voxel da reconstrução em mm; 0,15 dá mais detalhe e usa mais RAM |
+| `--cortes` | | onde cortar: fração da altura (0.62) ou mm (95). Ex.: `0.62,0.43` |
+| `--folga` | 0,22 | folga radial do furo do pino em mm (0,20–0,25 no PLA) |
+| `--base` | 0 | altura em mm de uma base redonda embaixo dos pés |
+
+Fluxo típico:
+
+```powershell
+# 1) gerar umas referências e escolher
+.\venv\Scripts\python.exe figura.py guerreira "elf warrior girl with long braid and bow" --etapas ref --variacoes 4
+# (renomeie a melhor para ref.png)
+# 2) gerar a 3D e olhar previa.png; se não gostar, rode de novo com outra --seed
+.\venv\Scripts\python.exe figura.py guerreira --etapas malha,pos
+# 3) acertar os cortes olhando previa_partes.png e mandar para o Orca
+.\venv\Scripts\python.exe figura.py guerreira --etapas pos,fatiar --cortes 0.8,0.45 --base 4
+```
+
+## O que o pós-processamento faz
+
+1. **Põe em pé e escala** (glTF é Y para cima, impressora é Z) até a altura pedida.
+2. **Reconstrói o sólido** numa grade de voxels: a malha crua do Hunyuan vem com furos, arestas
+   não-manifold, bolhas internas e milhares de lascas soltas. Dentro/fora é decidido por paridade de
+   raios nos 3 eixos com voto da maioria, então furos pequenos não estragam o preenchimento. Sai uma
+   malha sempre fechada, suavizada (Taubin) e simplificada.
+3. **Reforça partes finas**: o que é mais fino que `--espessura-min` *e se projeta para fora* do corpo
+   (pontas de cabelo, dedos, espada) é engrossado. Quinas de partes grossas ficam como estão.
+4. **Base** opcional.
+5. **Cortes**: em cada altura de corte, cada ilha da seção ganha um pino macho embaixo (no ponto mais
+   longe da borda, Ø até 6 mm, ponta chanfrada) e um furo com folga em cima. Ilha fina demais fica sem
+   pino (colar). Mãos/antebraços cortados viram partes próprias. Lascas pequenas que cruzam o corte
+   voltam para a peça que tocam.
+6. **Prévias**: `previa.png` (frente e lado) e `previa_partes.png`.
+
+### Onde cortar
+
+Corte onde a seção é uma ilha só e grossa: pescoço (personagem chibi ~0,62; proporção normal ~0,85)
+e cintura acima das mãos. Se o corte passar pelos braços, mãos e antebraços saem como partes soltas
+com pino (funciona, mas são peças pequenas). Olhe `previa_partes.png` e ajuste.
+
+### O que fica manual
+
+- **Cavar olhos e boca**: não dá para automatizar com segurança. O prompt já pede olhos e boca bem
+  esculpidos. Se precisar, `--etapas blender` abre a figura; no Sculpt use Draw com Subtract, exporte
+  como `retocada.stl` na pasta do projeto e rode `--etapas pos,fatiar` (a etapa pos passa a usar a
+  retocada).
+- **Fatiar**: o Orca abre com as partes carregadas. Checklist:
+  - Impressora: `Elegoo Neptune 4 Pro (0.4 nozzle) - Cópia`; processo `0.12mm Fine @Elegoo N4Pro - Cópia`.
+  - Qualidade → Gerador de paredes: **Arachne**.
+  - Botão direito na peça da cabeça → **Altura de camada variável → Adaptativa** (fica 0,08–0,16 no rosto).
+  - Suporte: **Tree (auto)**, ângulo limite ~45°. Use "pintar suporte" para não pôr suporte no rosto.
+  - Cada parte já sai com a face do corte para baixo (apoio plano na mesa, sem suporte no encaixe).
+- **Acabamento**: lixa d'água, primer, tinta acrílica. Teste o encaixe do pino antes de colar; se
+  ficar justo, rode de novo com `--folga 0.25`.
+
+## Arquivos
+
+- `figura.py`: orquestra as etapas.
+- `comfy.py`: cliente da API do ComfyUI (sobe headless se estiver fora).
+- `pos_processar.py`: pós-processamento (também roda sozinho: `python pos_processar.py raw.glb pasta --altura 150`).
+- `workflows/`: os dois workflows em formato API. Também abrem arrastando para o ComfyUI.

@@ -1,0 +1,173 @@
+"""Fluxo completo: descrição -> imagem de referência -> malha 3D -> STL em partes -> OrcaSlicer.
+
+Tudo local: ComfyUI (Qwen-Image-2.1 + Hunyuan3D 2.1), Python (trimesh/manifold3d) e OrcaSlicer.
+Cada etapa grava na pasta do projeto e pode ser refeita sozinha com --etapas.
+
+Exemplos:
+  python figura.py samurai "samurai de armadura com katana embainhada na cintura" --cortes 0.84,0.5 --base 4
+  python figura.py vaso --imagem C:\\fotos\\vaso.png --altura 90
+  python figura.py samurai --etapas malha,pos --seed 7          (refaz a 3D com outra semente)
+  python figura.py samurai --etapas pos --cortes 0.86 --folga 0.25
+"""
+import argparse
+import copy
+import json
+import random
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+import comfy
+import pos_processar
+
+AQUI = Path(__file__).parent
+ORCA = Path(r"C:\Program Files\OrcaSlicer\orca-slicer.exe")
+BLENDER = next(Path(r"C:\Program Files\Blender Foundation").glob("Blender*/blender.exe"), None)
+
+# Estilo fixo da referência: protótipo de resina cinza, fundo branco, luz chapada.
+# Sombras fortes viram buracos/amassados na malha; A-pose separa braços do tronco.
+ESTILO = (
+    "Full body figurine of {desc}. Standing in a relaxed A-pose, arms slightly away from the body, "
+    "legs slightly apart, facing the camera, whole figure visible from the top of the head to the soles "
+    "of both feet. Sculpted as an unpainted matte light grey resin prototype collectible figure, "
+    "crisp sculpted details, clearly carved eyes and mouth, thick sturdy hair locks and accessories. "
+    "Solid pure white background, soft even neutral studio lighting, no harsh shadows, no cast shadow "
+    "on the floor, no base, no pedestal, front orthographic view, centered, no text."
+)
+ESTILO_OBJETO = (
+    "{desc}. A single object, whole object visible and centered, sculpted as an unpainted matte light "
+    "grey resin 3D print prototype, crisp details, solid pure white background, soft even neutral studio "
+    "lighting, no harsh shadows, no cast shadow, front three-quarter view, no text."
+)
+
+
+def log(msg):
+    print(msg, flush=True)
+
+
+def _carregar_wf(nome):
+    return json.loads((AQUI / "workflows" / nome).read_text(encoding="utf-8"))
+
+
+def etapa_referencia(pasta, cfg):
+    if cfg["imagem"]:
+        shutil.copy(cfg["imagem"], pasta / "ref.png")
+        log(f"[1/4] referência: usando {cfg['imagem']}")
+        return
+    if not cfg["descricao"]:
+        sys.exit("Falta a descrição (ou --imagem) para gerar a referência.")
+    wf = _carregar_wf("referencia_qwen_t2i.json")
+    unets = comfy.opcoes("UNETLoader", "unet_name")
+    preferidos = [u for u in unets if "qwen" in u.lower() and "2.1" in u] or unets
+    wf["1"]["inputs"]["unet_name"] = next((u for u in preferidos if "int8" in u), preferidos[0])
+    modelo = ESTILO_OBJETO if cfg["objeto"] else ESTILO
+    prompt = modelo.format(desc=cfg["descricao"])
+    wf["6"]["inputs"]["text"] = prompt
+    sementes = []
+    for i in range(cfg["variacoes"]):
+        s = random.randint(0, 2**32 - 1)
+        wf["8"]["inputs"]["seed"] = s
+        log(f"[1/4] referência {i + 1}/{cfg['variacoes']} (Qwen-Image-2.1, seed {s})...")
+        out = comfy.rodar(wf)
+        destino = pasta / ("ref.png" if i == 0 else f"ref_{i + 1}.png")
+        comfy.baixar(out["10"]["images"][0], destino)
+        sementes.append(s)
+    (pasta / "prompt.txt").write_text(prompt + f"\n\nseeds: {sementes}\n", encoding="utf-8")
+    log(f"      salva em {pasta / 'ref.png'}" + (" (+ variações ref_N.png; renomeie a melhor para ref.png)"
+                                                   if cfg["variacoes"] > 1 else ""))
+
+
+def etapa_malha(pasta, cfg):
+    ref = pasta / "ref.png"
+    if not ref.exists():
+        sys.exit(f"Não achei {ref}; rode a etapa ref antes ou use --imagem.")
+    comfy.liberar_vram()  # tira o Qwen da VRAM antes do Hunyuan
+    wf = _carregar_wf("malha_hunyuan3d_21.json")
+    wf["2"]["inputs"]["image"] = comfy.enviar_imagem(ref)
+    seed = cfg["seed"] if cfg["seed"] is not None else random.randint(0, 2**32 - 1)
+    wf["7"]["inputs"]["seed"] = seed
+    wf["7"]["inputs"]["steps"] = cfg["passos"]
+    wf["8"]["inputs"]["octree_resolution"] = cfg["octree"]
+    log(f"[2/4] geometria 3D (Hunyuan3D 2.1, octree {cfg['octree']}, seed {seed})...")
+    t = time.monotonic()
+    out = comfy.rodar(wf)
+    comfy.baixar(out["10"]["3d"][0], pasta / "raw.glb")
+    comfy.baixar(out["23"]["images"][0], pasta / "entrada_3d.png")
+    comfy.liberar_vram()
+    log(f"      {pasta / 'raw.glb'} em {time.monotonic() - t:.0f} s")
+
+
+def etapa_pos(pasta, cfg):
+    fonte = pasta / "retocada.stl" if (pasta / "retocada.stl").exists() else pasta / "raw.glb"
+    log(f"[3/4] pós-processamento de {fonte.name}")
+    pos_processar.processar(fonte, pasta, altura=cfg["altura"], espessura_min=cfg["espessura_min"],
+                            passo=cfg["passo"], cortes=cfg["cortes"], folga=cfg["folga"], base=cfg["base"],
+                            reforcar=not cfg["sem_reforco"], log=log)
+
+
+def etapa_fatiar(pasta, cfg):
+    partes = sorted((pasta / "partes").glob("*.stl"))
+    if not partes:
+        sys.exit("Sem partes para fatiar; rode a etapa pos.")
+    if not ORCA.exists():
+        log(f"[4/4] OrcaSlicer não encontrado em {ORCA}; abra as partes manualmente: {pasta / 'partes'}")
+        return
+    log(f"[4/4] abrindo {len(partes)} parte(s) no OrcaSlicer — veja o checklist no README")
+    subprocess.Popen([str(ORCA), *map(str, partes)])
+
+
+def etapa_blender(pasta, cfg):
+    """Abre a figura no Blender para retoque manual (cavar olhos/boca no Sculpt)."""
+    if not BLENDER:
+        sys.exit("Blender não encontrado.")
+    stl = (pasta / "figura.stl").as_posix()
+    expr = ("import bpy; bpy.ops.object.select_all(action='SELECT'); bpy.ops.object.delete(); "
+            f"f=r'{stl}'; novo='stl_import' in dir(bpy.ops.wm); "
+            "bpy.ops.wm.stl_import(filepath=f) if novo else bpy.ops.import_mesh.stl(filepath=f)")
+    log(f"Abrindo no Blender. Depois de retocar, File > Export > STL como {pasta / 'retocada.stl'} "
+        "e rode de novo com --etapas pos,fatiar (a etapa pos passa a usar a retocada).")
+    subprocess.Popen([str(BLENDER), "--python-expr", expr])
+
+
+ETAPAS = {"ref": etapa_referencia, "malha": etapa_malha, "pos": etapa_pos, "fatiar": etapa_fatiar,
+          "blender": etapa_blender}
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("nome", help="nome do projeto (pasta em projetos/)")
+    ap.add_argument("descricao", nargs="?", default="", help="o que é a figura (pt ou en)")
+    ap.add_argument("--imagem", help="usa esta imagem como referência em vez de gerar")
+    ap.add_argument("--objeto", action="store_true", help="item que não é personagem (vaso, chaveiro, peça)")
+    ap.add_argument("--etapas", default="ref,malha,pos,fatiar", help="ref,malha,pos,fatiar,blender")
+    ap.add_argument("--variacoes", type=int, default=1, help="quantas referências gerar para escolher")
+    ap.add_argument("--seed", type=int, help="semente do Hunyuan3D")
+    ap.add_argument("--passos", type=int, default=30)
+    ap.add_argument("--octree", type=int, default=384, help="256 rápido, 384 padrão, 512 mais detalhe")
+    ap.add_argument("--altura", type=float, default=150, help="altura final em mm")
+    ap.add_argument("--espessura-min", type=float, default=1.2, help="mm; partes mais finas são engrossadas")
+    ap.add_argument("--passo", type=float, default=0.2, help="voxel (mm) da reconstrução; 0.15 = mais detalhe")
+    ap.add_argument("--sem-reforco", action="store_true")
+    ap.add_argument("--cortes", default="", help="alturas de corte, fração (0.84) ou mm (126). Ex.: 0.84,0.5")
+    ap.add_argument("--folga", type=float, default=0.22, help="folga radial do pino (mm)")
+    ap.add_argument("--base", type=float, default=0, help="altura da base redonda (mm); 0 = sem base")
+    a = ap.parse_args()
+
+    pasta = AQUI / "projetos" / a.nome
+    pasta.mkdir(parents=True, exist_ok=True)
+    cfg = vars(a) | {"cortes": [float(c) for c in a.cortes.split(",") if c.strip()]}
+    etapas = [e.strip() for e in a.etapas.split(",") if e.strip()]
+    for e in etapas:
+        if e not in ETAPAS:
+            sys.exit(f"etapa desconhecida: {e} (use {', '.join(ETAPAS)})")
+    if {"ref", "malha"} & set(etapas) and not (a.imagem and etapas == ["ref"]):
+        comfy.garantir_servidor()
+    for e in etapas:
+        ETAPAS[e](pasta, cfg)
+    log(f"Pronto: {pasta}")
+
+
+if __name__ == "__main__":
+    main()

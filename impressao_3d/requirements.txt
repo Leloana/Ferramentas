@@ -1,0 +1,10 @@
+embreex==4.4.0.post1
+manifold3d==3.5.5
+networkx==3.6.1
+numpy==2.4.6
+pillow==13.0.0
+rtree==1.4.1
+scikit-image==0.26.0
+scipy==1.17.1
+shapely==2.2.0
+trimesh==5.2.2

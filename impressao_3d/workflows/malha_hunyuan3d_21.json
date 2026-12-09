@@ -1,0 +1,23 @@
+{
+  "1": {"class_type": "ImageOnlyCheckpointLoader", "_meta": {"title": "Hunyuan3D 2.1 (só geometria)"},
+        "inputs": {"ckpt_name": "hunyuan_3d_v2.1.safetensors"}},
+  "2": {"class_type": "LoadImage", "inputs": {"image": "impressao_3d/ref.png"}},
+  "3": {"class_type": "ModelSamplingAuraFlow", "inputs": {"shift": 1.0, "model": ["1", 0]}},
+  "20": {"class_type": "LoadBackgroundRemovalModel", "inputs": {"bg_removal_name": "birefnet.safetensors"}},
+  "21": {"class_type": "RemoveBackground", "inputs": {"bg_removal_model": ["20", 0], "image": ["2", 0]}},
+  "22": {"class_type": "ImageCropToMask", "_meta": {"title": "Recorta e centraliza em fundo branco"},
+         "inputs": {"images": ["2", 0], "masks": ["21", 0], "width": 1024, "height": 1024,
+                    "pad_factor": 1.3, "grow_mask": 0, "background": "#FFFFFF"}},
+  "23": {"class_type": "SaveImage", "inputs": {"filename_prefix": "impressao_3d/entrada_3d", "images": ["22", 0]}},
+  "13": {"class_type": "CLIPVisionEncode", "inputs": {"clip_vision": ["1", 1], "image": ["22", 0], "crop": "center"}},
+  "6": {"class_type": "Hunyuan3Dv2Conditioning", "inputs": {"clip_vision_output": ["13", 0]}},
+  "4": {"class_type": "EmptyLatentHunyuan3Dv2", "inputs": {"resolution": 4096, "batch_size": 1}},
+  "7": {"class_type": "KSampler",
+        "inputs": {"seed": 0, "steps": 30, "cfg": 5.0, "sampler_name": "euler", "scheduler": "normal",
+                   "denoise": 1.0, "model": ["3", 0], "positive": ["6", 0], "negative": ["6", 1],
+                   "latent_image": ["4", 0]}},
+  "8": {"class_type": "VAEDecodeHunyuan3D", "_meta": {"title": "Decodifica (octree = nível de detalhe)"},
+        "inputs": {"samples": ["7", 0], "vae": ["1", 2], "num_chunks": 8000, "octree_resolution": 384}},
+  "9": {"class_type": "VoxelToMesh", "inputs": {"voxel": ["8", 0], "algorithm": "surface net", "threshold": 0.6}},
+  "10": {"class_type": "SaveGLB", "inputs": {"mesh": ["9", 0], "filename_prefix": "impressao_3d/raw"}}
+}
