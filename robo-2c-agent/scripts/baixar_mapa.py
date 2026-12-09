@@ -30,10 +30,13 @@ def pedir_mapa_ao_robo(cfg) -> str:
     from miio import MiotDevice
 
     d = MiotDevice(cfg["robo"]["ip"], cfg["robo"]["token"], timeout=5, model="dreame.vacuum.md1808")
-    r = d.call_action_by(23, 1, [{"piid": 2, "value": '{"req_type":1,"frame_type":"I"}'}])
-    for o in r.get("out", []):
-        if o.get("piid") == 3:
-            return o["value"]
+    # Às vezes a primeira resposta vem sem o nome (o robô ainda está preparando): tenta de novo.
+    for _ in range(8):
+        r = d.call_action_by(23, 1, [{"piid": 2, "value": '{"req_type":1,"frame_type":"I"}'}])
+        for o in r.get("out", []):
+            if o.get("piid") == 3:
+                return o["value"]
+        time.sleep(3)
     raise SystemExit(f"O robô não devolveu o nome do mapa: {r}")
 
 
