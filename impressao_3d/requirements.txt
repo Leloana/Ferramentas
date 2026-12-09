@@ -1,5 +1,6 @@
 embreex==4.4.0.post1
 manifold3d==3.5.5
+mcp==1.30.0
 networkx==3.6.1
 numpy==2.4.6
 pillow==13.0.0

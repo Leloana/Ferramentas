@@ -262,7 +262,9 @@ def main():
     ap.add_argument("--motor-imagem", choices=("codex", "qwen"), default="codex",
                     help="Codex CLI (padrão) ou Qwen local")
     ap.add_argument("--multivista", action="store_true",
-                    help="usa frente, esquerda, costas e direita com Hunyuan3D 2.0")
+                    help="opcional: usa quatro vistas com Hunyuan3D 2.0; padrão: uma frente com Hunyuan3D 2.1")
+    ap.add_argument("--pasta-saida", type=Path,
+                    help="pasta do projeto; padrão: projetos/<nome>")
     ap.add_argument("--objeto", action="store_true", help="item que não é personagem (vaso, chaveiro, peça)")
     ap.add_argument("--etapas", default="ref,malha,pos,fatiar", help="ref,malha,pos,fatiar,blender")
     ap.add_argument("--variacoes", type=int, default=1, help="quantas referências gerar para escolher")
@@ -287,7 +289,7 @@ def main():
     if a.peca_adaptativa is not None and a.peca_adaptativa < 1:
         ap.error("--peca-adaptativa deve ser pelo menos 1")
 
-    pasta = AQUI / "projetos" / a.nome
+    pasta = a.pasta_saida.resolve() if a.pasta_saida else AQUI / "projetos" / a.nome
     pasta.mkdir(parents=True, exist_ok=True)
     cfg = vars(a) | {"cortes": [float(c) for c in a.cortes.split(",") if c.strip()]}
     etapas = [e.strip() for e in a.etapas.split(",") if e.strip()]

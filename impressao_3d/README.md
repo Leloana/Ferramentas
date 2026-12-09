@@ -36,7 +36,8 @@ Opções principais:
 | --- | --- | --- |
 | `--imagem foto.png` | | usa sua imagem em vez de gerar a referência |
 | `--motor-imagem` | `codex` | requer Codex CLI autenticado com ImageGen. Use `qwen` para rodar offline |
-| `--multivista` | desligado | gera frente, esquerda, costas e direita com Codex e usa o Hunyuan3D 2.0 multivista |
+| `--multivista` | desligado | a geração padrão usa uma frente com Hunyuan3D 2.1. Esta opção usa quatro vistas com Hunyuan3D 2.0 |
+| `--pasta-saida` | `projetos/<nome>` | permite guardar a saída em outro projeto |
 | `--objeto` | | item que não é personagem (vaso, chaveiro): muda o prompt de estilo |
 | `--variacoes 4` | 1 | gera várias referências (`ref_2.png`...); renomeie a melhor para `ref.png` |
 | `--etapas` | `ref,malha,pos,fatiar` | refaz só parte do fluxo. `blender` abre a figura para retoque |
@@ -73,6 +74,30 @@ Use vistas ortográficas na mesma pose e escala.
 O modo requer [hunyuan3d-dit-v2-mv_fp16.safetensors](https://huggingface.co/Comfy-Org/hunyuan3D_2.0_repackaged/resolve/main/split_files/hunyuan3d-dit-v2-mv_fp16.safetensors),
 o checkpoint do template `3d_hunyuan3d_multiview_to_model`. Salve o arquivo em
 `%LOCALAPPDATA%\Comfy-Desktop\ComfyUI-Shared\models\checkpoints` se ele estiver ausente.
+
+## Usar de outra sessão pelo MCP
+
+O servidor local `modelo3d` expõe a ferramenta `gerar_modelo_3d` por MCP stdio. Informe a
+imagem e uma pasta de saída nova, ambas com caminho absoluto na máquina que roda o servidor.
+O caminho pode apontar para outro projeto. A ferramenta grava e devolve os caminhos de
+`figura.stl`, `raw.glb`, `previa.png` e `geracao.log`.
+
+Por padrão, usa uma imagem com Hunyuan3D 2.1 e produz um STL de 150 mm. A chamada aceita
+`altura_mm`, `octree`, `passos` e `seed`. Para usar quatro vistas, passe `vistas` com
+`esquerda`, `costas` e `direita`. As reconstruções MCP rodam uma de cada vez na GPU local.
+
+Para registrar em outra instalação do Codex, instale as dependências e rode os comandos
+abaixo a partir de `impressao_3d`. Use caminhos absolutos no cadastro para que o servidor abra
+mesmo quando a sessão começar em outro repositório.
+
+```powershell
+.\venv\Scripts\python.exe -m pip install -r requirements.txt
+codex mcp add modelo3d -- (Resolve-Path .\venv\Scripts\python.exe).Path (Resolve-Path .\mcp_servidor.py).Path
+```
+
+Na seção `[mcp_servers.modelo3d]` do arquivo de configuração do usuário, configure
+`tool_timeout_sec = 2400` para dar tempo à reconstrução e ao pós-processamento. Inicie uma
+nova sessão para carregar o cadastro.
 
 ## O que o pós-processamento faz
 
@@ -130,4 +155,5 @@ Cada `plate_N.gcode` corresponde a uma placa desse projeto. O log fica em `orca.
 - `comfy.py`: cliente da API do ComfyUI (sobe headless se estiver fora).
 - `pos_processar.py`: pós-processamento (também roda sozinho: `python pos_processar.py raw.glb pasta --altura 150`).
 - `fatiar.py`: perfis, arranjo da mesa e exportação de projeto e G-code pelo OrcaSlicer.
+- `mcp_servidor.py`: geração de 3D a partir de imagens por MCP stdio.
 - `workflows/`: os dois workflows em formato API. Também abrem arrastando para o ComfyUI.
