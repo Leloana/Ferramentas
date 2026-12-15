@@ -13,11 +13,13 @@ $hoje = (Get-Date).Date
 $ini  = [datetime]::ParseExact($Mes + '-01', 'yyyy-MM-dd', $inv)
 $ehMesAtual = $Mes -eq (Get-Date).ToString('yyyy-MM')
 
-function Read-Dados($pasta) {
+function Read-Dados($pasta, [switch]$Utc) {
     foreach ($a in Get-ChildItem $pasta -Filter '*.csv' -ErrorAction SilentlyContinue) {
         Import-Csv $a.FullName | ForEach-Object {
             [pscustomobject]@{
-                T   = [datetime]::ParseExact($_.data_hora, 'yyyy-MM-dd HH:mm:ss', $inv)
+                T   = $(if ($Utc) {
+                        [datetime]::SpecifyKind([datetime]::ParseExact($_.data_hora, 'yyyy-MM-dd HH:mm:ss', $inv), 'Utc').ToLocalTime()
+                      } else { [datetime]::ParseExact($_.data_hora, 'yyyy-MM-dd HH:mm:ss', $inv) })
                 Seg = [double]::Parse($_.segundos, $inv)
                 Cpu = [double]::Parse($_.cpu_wh, $inv)
                 Gpu = [double]::Parse($_.gpu_wh, $inv)
@@ -90,7 +92,7 @@ foreach ($m in @($cfg.maquinas_remotas)) {
     New-Item -ItemType Directory -Force $local | Out-Null
     & scp -q -o BatchMode=yes -o ConnectTimeout=5 "$($m.ssh):$($m.pasta)/*.csv" $local 2>$null
     if ($LASTEXITCODE -ne 0) { Write-Host "($($m.nome): sem conexao, usando a ultima copia)" -ForegroundColor DarkGray }
-    $totais += Show-Maquina $m.nome @(Read-Dados $local)
+    $totais += Show-Maquina $m.nome @(Read-Dados $local -Utc:([bool]$m.relogio_utc))
 }
 
 $validos = @($totais | Where-Object { $_ })

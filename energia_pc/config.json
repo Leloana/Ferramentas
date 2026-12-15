@@ -6,6 +6,6 @@
   "eficiencia_fonte": 0.88,
   "cpu_watts_sem_sensor": 30,
   "maquinas_remotas": [
-    { "nome": "PC do corredor", "ssh": "leloana@192.168.15.200", "pasta": "/var/lib/medidor-energia" }
+    { "nome": "PC do corredor", "ssh": "leloana@192.168.15.200", "pasta": "/var/lib/medidor-energia", "relogio_utc": true }
   ]
 }
