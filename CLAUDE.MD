@@ -69,6 +69,11 @@ Este repositório (`Ferramentas`) agrupa scripts, automações e ecossistemas in
 * **Descrição:** Action figures e objetos para imprimir, tudo local: descrição → referência (Qwen-Image-2.1) → geometria (Hunyuan3D 2.1 nativo do ComfyUI + BiRefNet) → pós em Python (escala em mm, sólido fechado via voxels, reforço de pontas < 1,2 mm, base, cortes com pinos e folga) → OrcaSlicer (Neptune 4 Pro). Rodar: `cd impressao_3d; .\venv\Scripts\python.exe figura.py <nome> "<descrição>" --cortes 0.62,0.43 --base 4`.
 * **Stack:** ComfyUI API, trimesh, manifold3d, scipy, embree, OrcaSlicer.
 * **Documentação:** [`impressao_3d/README.md`](impressao_3d/README.md).
+
+#### 14. ⚡ Energia do PC (`/energia_pc`)
+* **Descrição:** Registrador em segundo plano (Agendador de Tarefas, ao entrar no Windows) do consumo do PC: processador pelo medidor RAPL do Windows, placa de vídeo pelo `nvidia-smi`, resto estimado; relatório em kWh e R$ (tarifa Copel em `config.json`). Rodar: `cd energia_pc; .\relatorio.ps1`.
+* **Stack:** PowerShell, contadores de desempenho do Windows, nvidia-smi.
+* **Documentação:** [`energia_pc/README.md`](energia_pc/README.md).
 ---
 
 ### 🔴 Projetos Descontinuados / Arquivados (Mantidos para Referência)

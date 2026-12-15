@@ -1,0 +1,8 @@
+{
+  "tarifa_kwh": 1.02,
+  "tarifa_obs": "Copel residencial B1 com ICMS 19% e PIS/Cofins, bandeira verde (dez/2026). Troque pelo valor da sua conta.",
+  "intervalo_segundos": 60,
+  "resto_do_pc_watts": 35,
+  "eficiencia_fonte": 0.88,
+  "cpu_watts_sem_sensor": 30
+}
