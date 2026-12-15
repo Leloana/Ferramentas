@@ -1,0 +1,7 @@
+{
+  "intervalo_segundos": 60,
+  "resto_do_pc_watts": 20,
+  "resto_obs": "Placa-mae X99 (chipset e reguladores), memoria, 2 SSDs, rede e ventoinhas.",
+  "eficiencia_fonte": 0.80,
+  "cpu_watts_sem_sensor": 25
+}

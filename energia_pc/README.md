@@ -33,6 +33,24 @@ cd energia_pc
 
 Os dados ficam em `dados\AAAA-MM.csv` (fora do git).
 
+## PC do corredor (Linux, ligado 24/7)
+
+`corredor/` tem a versão Linux: `medidor_energia.py` (stdlib) lê o RAPL do processador em
+`/sys/class/powercap/intel-rapl:0` e grava no mesmo formato em `/var/lib/medidor-energia/`, como
+serviço systemd `medidor-energia` (root, porque `energy_uj` só o root lê). Instalar ou atualizar:
+
+```powershell
+scp corredor/* leloana@192.168.15.200:medidor-energia/
+ssh -t leloana@192.168.15.200 "sudo sh ~/medidor-energia/instalar.sh"
+```
+
+O Xeon E5-2630 v4 só expõe o pacote (sem domínio de memória), então placa-mãe X99, memória,
+SSDs, rede e ventoinhas entram como `resto_do_pc_watts` (20 W) e a fonte genérica como 80% de
+eficiência (`corredor/config.json`).
+
+O `relatorio.ps1` copia esses dados por SSH (`maquinas_remotas` no `config.json`) para
+`dados_PC_do_corredor\` e mostra cada PC e o total. Sem conexão, usa a última cópia.
+
 ## Configuração (`config.json`)
 
 - `tarifa_kwh`: R$ por kWh com impostos. Padrão 1,02 (Copel residencial B1, dez/2026, ICMS 19% + PIS/Cofins, bandeira verde). Para o valor exato, divida o total da conta pelos kWh dela.

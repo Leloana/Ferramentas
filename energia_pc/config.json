@@ -4,5 +4,8 @@
   "intervalo_segundos": 60,
   "resto_do_pc_watts": 35,
   "eficiencia_fonte": 0.88,
-  "cpu_watts_sem_sensor": 30
+  "cpu_watts_sem_sensor": 30,
+  "maquinas_remotas": [
+    { "nome": "PC do corredor", "ssh": "leloana@192.168.15.200", "pasta": "/var/lib/medidor-energia" }
+  ]
 }

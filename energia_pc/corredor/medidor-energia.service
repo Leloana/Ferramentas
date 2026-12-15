@@ -1,0 +1,12 @@
+[Unit]
+Description=Medidor de Energia do PC
+After=multi-user.target
+
+[Service]
+ExecStart=/usr/bin/python3 /opt/medidor-energia/medidor_energia.py
+Restart=always
+RestartSec=30
+Nice=10
+
+[Install]
+WantedBy=multi-user.target
