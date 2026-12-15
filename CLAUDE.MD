@@ -71,8 +71,8 @@ Este repositório (`Ferramentas`) agrupa scripts, automações e ecossistemas in
 * **Documentação:** [`impressao_3d/README.md`](impressao_3d/README.md).
 
 #### 14. ⚡ Energia do PC (`/energia_pc`)
-* **Descrição:** Registrador em segundo plano (Agendador de Tarefas, ao entrar no Windows) do consumo do PC: processador pelo medidor RAPL do Windows, placa de vídeo pelo `nvidia-smi`, resto estimado; relatório em kWh e R$ (tarifa Copel em `config.json`). Rodar: `cd energia_pc; .\relatorio.ps1`.
-* **Stack:** PowerShell, contadores de desempenho do Windows, nvidia-smi.
+* **Descrição:** `MedidorEnergia.exe` ("Medidor de Energia do PC", C# compilado pelo `instalar.ps1`) roda em segundo plano (Agendador de Tarefas, ao entrar no Windows) e registra o consumo do PC: processador pelo medidor RAPL do Windows, placa de vídeo pelo `nvidia-smi`, resto estimado; relatório em kWh e R$ (tarifa Copel em `config.json`). Rodar: `cd energia_pc; .\relatorio.ps1`.
+* **Stack:** C# (.NET Framework, csc do Windows), PowerShell, contadores de desempenho do Windows, nvidia-smi.
 * **Documentação:** [`energia_pc/README.md`](energia_pc/README.md).
 ---
 

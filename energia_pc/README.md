@@ -15,11 +15,17 @@ A cada minuto (só com o PC acordado; suspenso ou desligado não conta):
 
 Resultado: estimativa na tomada com erro esperado de ~10%. **Não inclui o monitor.**
 
+## Onde ele aparece
+
+- Programa: `MedidorEnergia.exe` (compilado de `MedidorEnergia.cs` pelo `instalar.ps1`, com o `csc` que já vem no Windows).
+- Gerenciador de Tarefas → Processos em segundo plano: **Medidor de Energia do PC** (~35 MB, CPU ~0%).
+- Agendador de Tarefas: tarefa **Medidor de Energia do PC**, ao entrar no Windows (não aparece na aba "Aplicativos de inicialização", que só lista atalhos e Registro).
+
 ## Uso
 
 ```powershell
 cd energia_pc
-.\instalar.ps1            # põe na inicialização do Windows e já começa a gravar
+.\instalar.ps1            # compila, põe na inicialização do Windows e já começa a gravar
 .\relatorio.ps1           # hoje, últimos 7 dias, mês, projeção e gráfico por dia
 .\relatorio.ps1 2026-11   # outro mês
 .\instalar.ps1 -Remover   # tira da inicialização (mantém os dados)
